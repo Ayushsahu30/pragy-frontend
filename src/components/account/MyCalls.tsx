@@ -42,8 +42,14 @@ export default function MyCalls({ sectionTitle }: { sectionTitle: string }) {
     );
   }, []);
 
-  const live = (calls ?? []).filter((c) => !c.refunded && c.status !== "CANCELLED");
-  const booked = new Set(live.map((c) => c.productSlug));
+  const isCancelled = (c: MyCall) => c.refunded || c.status === "CANCELLED";
+  const active = (calls ?? []).filter((c) => !isCancelled(c));
+  // Cancelled calls stay visible for 30 days after their time, with the reason.
+  const recentlyCancelled = (calls ?? []).filter(
+    (c) => isCancelled(c) && new Date(c.startsAt).getTime() > now - 30 * 86_400_000,
+  );
+  const live = [...active, ...recentlyCancelled];
+  const booked = new Set(active.map((c) => c.productSlug));
   const notBooked = (Object.keys(offers) as CallProduct[]).filter((p) => !booked.has(p));
 
   return (
@@ -54,6 +60,7 @@ export default function MyCalls({ sectionTitle }: { sectionTitle: string }) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
         {live.map((c) => {
           const past = new Date(c.endsAt).getTime() < now;
+          const cancelled = isCancelled(c);
           return (
             <article key={c.id} className={`${card} flex flex-col gap-3.5`}>
               <div className="flex items-start justify-between gap-3">
@@ -63,14 +70,26 @@ export default function MyCalls({ sectionTitle }: { sectionTitle: string }) {
                 </div>
                 <span
                   className={`flex-none rounded-full px-3 py-1 text-xs font-semibold ${
-                    c.status === "NEEDS_NEW_TIME" ? "bg-rust text-white" : past ? "bg-sand" : "bg-peach"
+                    cancelled ? "bg-sand" : c.status === "NEEDS_NEW_TIME" ? "bg-rust text-white" : past ? "bg-sand" : "bg-peach"
                   }`}
                 >
-                  {c.status === "NEEDS_NEW_TIME" ? "Pick a new time" : past ? "Done" : "Booked"}
+                  {cancelled ? "Cancelled" : c.status === "NEEDS_NEW_TIME" ? "Pick a new time" : past ? "Done" : "Booked"}
                 </span>
               </div>
 
-              {c.status === "NEEDS_NEW_TIME" ? (
+              {cancelled ? (
+                <>
+                  <p className="m-0 text-[15px] text-ink-soft">
+                    <span className="line-through">{formatCallTime(c.startsAt)}</span> · cancelled
+                  </p>
+                  {c.cancelReason && <p className="m-0 text-[15px]">Reason: {c.cancelReason}</p>}
+                  <p className="m-0 rounded-2xl bg-cream p-3.5 text-sm">
+                    {c.refunded
+                      ? "Your payment is refunded. It reaches your card, UPI or bank in 5–7 working days."
+                      : "This call was not refunded."}
+                  </p>
+                </>
+              ) : c.status === "NEEDS_NEW_TIME" ? (
                 <>
                   <p className="m-0 text-[15px] text-ink-soft">
                     Your payment is received, but the time you picked was taken just before. Pick a new time; you
@@ -91,7 +110,7 @@ export default function MyCalls({ sectionTitle }: { sectionTitle: string }) {
                   </p>
                   {!past && (
                     <p className="m-0 text-sm text-ink-soft">
-                      To move it, use the link in the confirmation email from Cal.com.
+                      Need to change it? Message us on WhatsApp.
                     </p>
                   )}
                   {!past && c.meetingUrl && (
@@ -107,7 +126,7 @@ export default function MyCalls({ sectionTitle }: { sectionTitle: string }) {
                 </>
               )}
 
-              {c.discountCode && (
+              {c.discountCode && !c.refunded && (
                 <div className="rounded-2xl bg-cream p-4 text-sm">
                   {c.discountCodeUsed ? (
                     <>Your {formatINR(prices.teamCall.amount)} credit was used for your coaching plan.</>

@@ -258,13 +258,31 @@ export type AdminBooking = {
   status: "BOOKED" | "NEEDS_NEW_TIME" | "CANCELLED";
   meetingUrl: string | null;
   discountCode: string | null;
+  cancelledAt: string | null;
+  /** "ADMIN" (our buttons), "HOST" (Pragy or the team in Cal.com) or "CUSTOMER". */
+  cancelledBy: "ADMIN" | "HOST" | "CUSTOMER" | null;
+  cancelReason: string | null;
+  refundDecidedAt: string | null;
   user: { name: string | null; email: string; phone: string | null };
   order: { id: string; amountPaise: number; status: string; paidAt: string | null };
 };
 
+export type BookingsTab = "upcoming" | "decide" | "attention" | "past";
+
 export const manageApi = {
-  bookings: (when: "upcoming" | "past" | "attention") =>
-    call<{ when: string; attention: number; bookings: AdminBooking[] }>(`/admin/bookings?when=${when}`),
+  bookings: (when: BookingsTab, product: "" | "team-call" | "consultation") =>
+    call<{ when: string; attention: number; decide: number; bookings: AdminBooking[] }>(
+      `/admin/bookings?when=${when}${product ? `&product=${product}` : ""}`,
+    ),
+  cancelBooking: (id: string, refund: boolean, reason: string) =>
+    call<{ id: string; refunded: boolean }>(
+      `/admin/bookings/${encodeURIComponent(id)}/cancel`,
+      json("POST", { confirm: true, refund, reason }),
+    ),
+  refundBooking: (id: string) =>
+    call<{ id: string; refunded: true }>(`/admin/bookings/${encodeURIComponent(id)}/refund`, json("POST", { confirm: true })),
+  noRefundBooking: (id: string) =>
+    call<{ id: string; refunded: false }>(`/admin/bookings/${encodeURIComponent(id)}/no-refund`, json("POST")),
 
   setLeadStatus: (id: string, status: LeadStatus) =>
     call<{ id: string; status: LeadStatus }>(`/admin/pt-leads/${encodeURIComponent(id)}`, json("PATCH", { status })),

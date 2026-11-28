@@ -15,6 +15,8 @@ export type MyCall = {
   discountCode: string | null;
   discountCodeUsed: boolean;
   refunded: boolean;
+  cancelledAt: string | null;
+  cancelReason: string | null;
 };
 
 export const callPages: Record<CallProduct, string> = { "team-call": "/team-call", consultation: "/consultation" };
