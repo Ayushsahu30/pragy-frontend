@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import LockedProducts from "@/components/account/LockedProducts";
-import MyCalls from "@/components/account/MyCalls";
+import MyCalls, { BookCalls, callsToBook, useMyCalls } from "@/components/account/MyCalls";
 import MyCourses from "@/components/account/MyCourses";
 import MyPayments from "@/components/account/MyPayments";
 import MyVault from "@/components/account/MyVault";
@@ -40,6 +40,7 @@ export default function Dashboard() {
   const session = useSession();
   const [overview, setOverview] = useState<AccountOverview | null>(null);
   const ready = session.status === "signed-in" && !session.user.needsProfile;
+  const calls = useMyCalls(ready);
 
   // Owned products, badges and counts.
   useEffect(() => {
@@ -64,9 +65,13 @@ export default function Dashboard() {
   const { user } = session;
   // The running personal coaching plan, if any.
   const coachingPlan = overview?.products.find((p) => p.active && isPtProduct(p.slug)) ?? null;
-  const nav = coachingPlan
-    ? [...navItems.slice(0, 1), { href: "#coaching", label: "My coaching" }, ...navItems.slice(1)]
-    : navItems;
+  const canBook = callsToBook(calls.calls).length > 0;
+  const nav = [
+    ...navItems.slice(0, 1),
+    ...(coachingPlan ? [{ href: "#coaching", label: "My coaching" }] : []),
+    ...(canBook ? [{ href: "#book-call", label: "Book a call" }] : []),
+    ...navItems.slice(1),
+  ];
   const firstName = (user.name ?? "").trim().split(/\s+/)[0] || "there";
 
   async function logOut() {
@@ -105,7 +110,7 @@ export default function Dashboard() {
               Admin
             </Link>
           )}
-          <Link href="/#start" className={buttonClass("peach", "min-h-[50px] px-5")}>
+          <Link href={canBook ? "#book-call" : "/#start"} className={buttonClass("peach", "min-h-[50px] px-5")}>
             Book a call
           </Link>
           <button
@@ -198,6 +203,8 @@ export default function Dashboard() {
           </section>
         )}
 
+        <BookCalls state={calls} sectionTitle={sectionTitle} />
+
         <MyWebinars sectionTitle={sectionTitle} />
 
         <MyCourses sectionTitle={sectionTitle} />
@@ -217,7 +224,7 @@ export default function Dashboard() {
           />
         )}
 
-        <MyCalls sectionTitle={sectionTitle} />
+        <MyCalls state={calls} sectionTitle={sectionTitle} />
 
         <MyPayments sectionTitle={sectionTitle} />
 
