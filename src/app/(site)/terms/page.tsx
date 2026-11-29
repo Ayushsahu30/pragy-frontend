@@ -61,6 +61,11 @@ export default function TermsPage() {
           no new time.
         </li>
         <li>If the call cannot happen because of a technical problem on our side, we give you a new time for free.</li>
+        <li>
+          The discovery session comes with a personal coaching credit code. It works for 15 days after booking, once,
+          only on a personal coaching plan and only for your own account. It cannot be shared or exchanged for cash,
+          and it stops working if the session is refunded.
+        </li>
       </ul>
       <p>
         The full rules are in our <Link href="/refund-policy">Refund Policy</Link>.

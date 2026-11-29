@@ -14,6 +14,8 @@ export type MyCall = {
   /** Discovery call: the personal ₹999 code for a coaching plan. */
   discountCode: string | null;
   discountCodeUsed: boolean;
+  /** The code's last moment of use: 15 days after booking. */
+  discountCodeEndsAt: string | null;
   refunded: boolean;
   cancelledAt: string | null;
   cancelReason: string | null;

@@ -7,6 +7,7 @@ import { buttonClass, Eyebrow } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
 import { type CallProduct, callNames, callPages, callsApi, formatCallTime, formatDay, type MyCall } from "@/lib/calls";
+import { formatDate } from "@/lib/account";
 import { formatINR } from "@/lib/format";
 import { PT_PLANS_PATH } from "@/lib/pt";
 
@@ -200,6 +201,11 @@ export default function MyCalls({
                   <div className="rounded-2xl bg-cream p-4 text-sm">
                     {c.discountCodeUsed ? (
                       <>Your {formatINR(prices.teamCall.amount)} credit was used for your coaching plan.</>
+                    ) : c.discountCodeEndsAt && new Date(c.discountCodeEndsAt).getTime() <= now ? (
+                      <>
+                        Your {formatINR(prices.teamCall.amount)} coaching credit (code {c.discountCode}) expired on{" "}
+                        {formatDate(c.discountCodeEndsAt)}.
+                      </>
                     ) : (
                       <>
                         Your {formatINR(prices.teamCall.amount)} is adjusted if you join personal coaching. Use code{" "}
@@ -207,6 +213,12 @@ export default function MyCalls({
                         <Link href={PT_PLANS_PATH} className="font-semibold text-ink underline underline-offset-4">
                           coaching plan
                         </Link>
+                        {c.discountCodeEndsAt ? (
+                          <>
+                            {" "}
+                            by <strong>{formatDate(c.discountCodeEndsAt)}</strong>
+                          </>
+                        ) : null}
                         .
                       </>
                     )}

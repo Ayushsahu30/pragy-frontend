@@ -126,7 +126,7 @@ export default function PaymentSuccess() {
                 {order.call.discountCode && (
                   <p className="m-0 mt-3 rounded-2xl bg-cream p-3.5 text-sm">
                     Joining personal coaching? Your fee is adjusted: use code{" "}
-                    <strong className="font-mono">{order.call.discountCode}</strong> on a coaching plan.
+                    <strong className="font-mono">{order.call.discountCode}</strong> on a coaching plan within 15 days.
                   </p>
                 )}
               </div>

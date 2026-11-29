@@ -100,7 +100,7 @@ export const products = {
     priceLabel: "Discovery session",
     priceNotes: [
       "100% refundable if you don’t join a programme.",
-      `If you decide to join one of our programmes, your ${team} payment is adjusted against the programme price.`,
+      `If you join one of our programmes within 15 days of booking, your ${team} payment is adjusted against the programme price.`,
       "If you attend the call and decide not to join a programme, you receive a full refund. Ask for it on WhatsApp within 15 days of booking. A missed call is not refunded.",
       "One change per booking: you can ask once to cancel or reschedule, and only one reschedule is allowed. No-show means no refund.",
     ],

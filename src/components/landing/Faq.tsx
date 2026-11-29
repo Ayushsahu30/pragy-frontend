@@ -12,7 +12,7 @@ const questions = [
   },
   {
     q: `Is the ${team} discovery session refundable?`,
-    a: "Yes, if you attend the call and decide not to join a programme, the entire amount is refunded. If you miss the call, it is not refunded. Ask for the refund on WhatsApp within 15 days of booking. If you join, the payment is adjusted against your programme price.",
+    a: "Yes, if you attend the call and decide not to join a programme, the entire amount is refunded. If you miss the call, it is not refunded. Ask for the refund on WhatsApp within 15 days of booking. If you join a programme within 15 days of booking, the payment is adjusted against your programme price.",
   },
   {
     q: `Is the ${formatINR(prices.consultation.amount)} private consultation refundable?`,

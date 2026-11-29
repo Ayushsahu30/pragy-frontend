@@ -31,7 +31,7 @@ export default function TeamCall() {
               assess where you currently stand and help you identify the right course or coaching option.
             </p>
             <p className="m-0 max-w-[600px] text-[19px] text-ink-soft">
-              If you decide to join one of our programmes, your {price} payment is adjusted against the programme price.
+              If you join one of our programmes within 15 days of booking, your {price} payment is adjusted against the programme price.
               If you attend the call and decide not to join a programme, you receive a full refund. Ask for it on
               WhatsApp within 15 days of booking. A missed call is not refunded.
             </p>

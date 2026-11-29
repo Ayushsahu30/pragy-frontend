@@ -27,8 +27,29 @@ export default function RefundPolicyPage() {
           You must ask for the refund on WhatsApp within {refundWindowDays} days of booking the session. Requests after{" "}
           {refundWindowDays} days are not accepted.
         </li>
-        <li>If you join a programme, the {team} is adjusted against the programme price instead of refunded.</li>
+        <li>
+          If you join a programme within {refundWindowDays} days of booking, the {team} is adjusted against the
+          programme price instead of refunded (with a personal code shown in My account).
+        </li>
         <li>If you do not join the call (a no-show), there is no refund.</li>
+      </ul>
+
+      <h2>{team} coaching credit code</h2>
+      <p>
+        After you book the discovery session, My account shows a personal code worth {team} for a personal coaching
+        plan.
+      </p>
+      <ul>
+        <li>
+          It works for {refundWindowDays} days after you book the session. After that it expires and cannot be
+          extended.
+        </li>
+        <li>It works only on personal coaching plans, not on courses, webinars or calls.</li>
+        <li>It can be used once, only by your own account. It cannot be shared, transferred or exchanged for cash.</li>
+        <li>
+          You get either the refund or the credit, not both. If your {team} is refunded, the code stops working.
+        </li>
+        <li>A missed call (no-show) is not refunded, but the code still works within the {refundWindowDays} days.</li>
       </ul>
 
       <h2>Cancelling or rescheduling a call</h2>
