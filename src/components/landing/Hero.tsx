@@ -46,11 +46,11 @@ export default function Hero() {
             id="hero-title"
             className="m-0 font-serif text-[clamp(52px,6.6vw,96px)] font-medium leading-[0.98] tracking-[-0.01em]"
           >
-            I help people look their <em>best.</em>
+            We help people look their <em>best.</em>
           </h1>
           <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
-            I’m {site.trainerName}, and I help people improve their overall appearance through a structured,
-            personalized approach to maximizing your looks.
+            Acenshun was founded by {site.fullName}. We help people improve their overall appearance through a
+            structured, personalized approach to maximizing your looks.
           </p>
           <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
             Our approach covers every major aspect of your appearance, including facial aesthetics, physique, skin
@@ -66,7 +66,7 @@ export default function Hero() {
               Explore Courses
             </ButtonLink>
             <ButtonLink href="#personal-training" variant="outline">
-              Work With Me
+              Work With Us
             </ButtonLink>
           </div>
         </div>

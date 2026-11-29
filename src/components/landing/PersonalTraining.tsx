@@ -24,7 +24,7 @@ export default function PersonalTraining({ asPage = false }: { asPage?: boolean 
           </Heading>
           <p className="m-0 max-w-[560px] text-[19px] text-mist">
             If you’re serious about improving your appearance and want ongoing personal guidance, you can apply to work
-            with me.
+            one on one with Pragy and our team.
           </p>
           <p className="m-0 max-w-[560px] text-[19px] text-mist">
             This isn’t a generic routine sent to everyone. The approach is built around your current situation, goals,
@@ -45,7 +45,7 @@ export default function PersonalTraining({ asPage = false }: { asPage?: boolean 
             label="Video of Pragy"
             className="aspect-[4/5] max-h-[620px] w-full rounded-b-[28px] rounded-t-[220px]"
           />
-          <span className="text-sm text-mist">Watch: How my personal coaching works.</span>
+          <span className="text-sm text-mist">Watch: How personal coaching works.</span>
         </div>
       </div>
     </section>

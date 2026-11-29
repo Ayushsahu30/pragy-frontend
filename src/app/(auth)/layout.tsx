@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/content/site";
+import BrandLogo from "@/components/BrandLogo";
 
 /**
  * Split screen for log in, sign up and the profile step (from the design canvas):
@@ -13,9 +14,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className="flex flex-col gap-10 bg-ink px-6 py-5 text-white lg:w-[46%] lg:max-w-[640px] lg:justify-between lg:px-[clamp(24px,4vw,64px)] lg:py-10">
         <Link
           href="/"
-          className="w-fit rounded font-serif text-[30px] font-semibold leading-none text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
+          className="flex w-fit items-center rounded py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
         >
-          {site.name}
+          <BrandLogo tone="silver" height={30} />
         </Link>
         <div className="relative hidden min-h-[280px] flex-1 overflow-hidden rounded-b-[28px] rounded-t-[220px] bg-ink-deep lg:block">
           <Image

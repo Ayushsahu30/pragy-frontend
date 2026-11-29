@@ -100,7 +100,7 @@ export default function PaymentSuccess() {
                 </p>
                 {coaching && (
                   <p className="m-0 mt-3 text-sm text-ink-soft">
-                    My team will message you on WhatsApp to begin your onboarding.
+                    Our team will message you on WhatsApp to begin your onboarding.
                   </p>
                 )}
               </div>

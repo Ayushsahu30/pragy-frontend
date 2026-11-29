@@ -5,7 +5,8 @@ import { useState } from "react";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import AccountButton from "@/components/layout/AccountButton";
 import { buttonClass } from "@/components/ui";
-import { navLinks, site } from "@/content/site";
+import { navLinks } from "@/content/site";
+import BrandLogo, { BrandMark } from "@/components/BrandLogo";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -17,8 +18,14 @@ export default function SiteHeader() {
         aria-label="Main"
         className="mx-auto flex min-h-[68px] max-w-[1200px] items-center justify-between gap-3 rounded-full border border-line bg-cream/95 py-2.5 pl-6 pr-2.5 shadow-[0_8px_24px_rgba(72,60,50,0.06)] backdrop-blur"
       >
-        <Link href="/" className={`rounded font-serif text-[30px] font-semibold leading-none text-ink no-underline ${focus}`}>
-          {site.name}
+        <Link href="/" className={`flex items-center rounded py-1 no-underline ${focus}`}>
+          {/* Phones: the A symbol only, so the menu fits; wider screens: the full logo. */}
+          <span role="img" aria-label="Acenshun" className="sm:hidden">
+            <BrandMark tone="brown" height={28} />
+          </span>
+          <span className="hidden sm:block">
+            <BrandLogo tone="brown" height={28} />
+          </span>
         </Link>
 
         <ul className="m-0 hidden list-none gap-6 p-0 text-[15px] xl:flex">

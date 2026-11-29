@@ -4,15 +4,17 @@
  * need them hide the missing part, so nothing broken shows on the live site.
  */
 export const site = {
-  name: "Pragy",
+  /** The brand. The site speaks as "we at Acenshun"; Pragy is the founder. */
+  name: "Acenshun",
+  /** The founder, in his own sections ("Meet Pragy", his journey) and for the consultation. */
   fullName: "Pragy Gurjar",
   tagline: "Look better. With a plan.",
   /** Short line under the tagline in the footer. */
   motto: "Education. Structure. Consistency.",
   description:
-    "A structured approach to maximizing your looks with Pragy Gurjar: physique, facial aesthetics, skin, hair, grooming, nutrition, posture and style.",
+    "Acenshun, founded by Pragy Gurjar: a structured approach to maximizing your looks. Physique, facial aesthetics, skin, hair, grooming, nutrition, posture and style.",
 
-  /** Name as shown on the site. */
+  /** The founder's first name as shown on the site. */
   trainerName: "Pragy",
 
   instagram: {
@@ -27,9 +29,10 @@ export const site = {
 
   /** Numbers shown in the hero. Empty ones are hidden. */
   stats: {
-    followers: "150K+",
-    clientsCoached: "", // TODO(client): e.g. "500+"
-    countries: "", // TODO(client): e.g. "12"
+    followers: "172K+",
+    clientsCoached: "150+",
+    /** Hidden while empty (removed at Ayush's request, 1 Dec 2026). */
+    countries: "",
   },
 
   /** Team WhatsApp number, country code first, digits only, e.g. "919876543210". */

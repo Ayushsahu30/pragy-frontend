@@ -9,6 +9,7 @@ import { site } from "@/content/site";
 import { ApiError } from "@/lib/auth";
 import { formatIST, formatPaise, type OrderSummary, paymentsApi } from "@/lib/payments";
 import { useSession } from "@/lib/session";
+import BrandLogo from "@/components/BrandLogo";
 
 const longDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -90,7 +91,7 @@ export default function ReceiptView() {
       <article className="mx-auto max-w-[720px] rounded-3xl border border-line bg-white p-8 sm:p-12 print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div>
-            <p className="m-0 font-serif text-[34px] font-semibold leading-none">{site.name}</p>
+            <BrandLogo tone="brown" height={34} />
             <p className="m-0 mt-2 text-sm text-ink-soft">
               {site.businessName} · {site.businessType}
               <br />

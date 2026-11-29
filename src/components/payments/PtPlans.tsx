@@ -56,7 +56,7 @@ export default function PtPlans() {
         {signedIn && current && (
           <p role="status" className="m-0 rounded-3xl border border-ink bg-white p-5 text-[15px]">
             You already have <strong>{current.name}</strong>
-            {current.endsAt ? ` until ${formatDate(current.endsAt)}` : ""}. To change or extend it, message my team on{" "}
+            {current.endsAt ? ` until ${formatDate(current.endsAt)}` : ""}. To change or extend it, message our team on{" "}
             <a
               href={`https://wa.me/${site.whatsappNumber}`}
               target="_blank"

@@ -22,7 +22,7 @@ export default function RefundPolicyPage() {
 
       <h2>{team} discovery session: refundable</h2>
       <ul>
-        <li>If you decide not to join a programme, you get a full refund of the {team}.</li>
+        <li>If you attend the session and decide not to join a programme, you get a full refund of the {team}.</li>
         <li>
           You must ask for the refund on WhatsApp within {refundWindowDays} days of booking the session. Requests after{" "}
           {refundWindowDays} days are not accepted.

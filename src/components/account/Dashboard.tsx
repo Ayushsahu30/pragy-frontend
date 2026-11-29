@@ -17,6 +17,7 @@ import { accountApi, type AccountOverview, formatDate } from "@/lib/account";
 import { formatINR } from "@/lib/format";
 import { isPtProduct } from "@/lib/pt";
 import { signOut, useSession } from "@/lib/session";
+import BrandLogo from "@/components/BrandLogo";
 
 const navItems = [
   { href: "#overview", label: "Overview" },
@@ -84,9 +85,9 @@ export default function Dashboard() {
       <aside className="flex flex-col gap-6 bg-ink px-6 py-6 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[280px] lg:flex-none lg:gap-8 lg:py-8">
         <Link
           href="/"
-          className="w-fit rounded font-serif text-[30px] font-semibold leading-none text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
+          className="flex w-fit items-center rounded py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
         >
-          {site.name}
+          <BrandLogo tone="silver" height={28} />
         </Link>
         <nav aria-label="Dashboard">
           <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 text-[15px] lg:flex-col">
@@ -160,7 +161,7 @@ export default function Dashboard() {
             <Eyebrow className="text-peach">Start here</Eyebrow>
             <h2 className="m-0 mb-1 mt-1 font-serif text-[30px] font-medium leading-[1.1]">Not sure where to begin?</h2>
             <p className="m-0 text-[15px] text-[#e9e1d8]">
-              Book the {formatINR(prices.teamCall.amount)} discovery session, refunded if you don&apos;t join, or browse
+              Book the {formatINR(prices.teamCall.amount)} discovery session, refunded if you don&apos;t join a programme, or browse
               the courses.
             </p>
           </div>
@@ -188,7 +189,7 @@ export default function Dashboard() {
                 <span className="flex-none rounded-full bg-peach px-3 py-1 text-xs font-semibold">Active</span>
               </div>
               <p className="m-0 text-[15px] text-ink-soft">
-                {coachingPlan.endsAt ? `Your plan runs until ${formatDate(coachingPlan.endsAt)}.` : "Your plan is active."} My team
+                {coachingPlan.endsAt ? `Your plan runs until ${formatDate(coachingPlan.endsAt)}.` : "Your plan is active."} Our team
                 messages you on WhatsApp for onboarding and check-ins.
               </p>
               <a
@@ -197,7 +198,7 @@ export default function Dashboard() {
                 rel="noopener noreferrer"
                 className={buttonClass("dark", "min-h-[50px] self-start px-5")}
               >
-                Message my team on WhatsApp
+                Message our team on WhatsApp
               </a>
             </article>
           </section>

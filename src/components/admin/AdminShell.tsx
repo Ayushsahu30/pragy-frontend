@@ -5,10 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState, type ReactNode } from "react";
 import CodeInput from "@/components/auth/CodeInput";
 import { buttonClass, Eyebrow } from "@/components/ui";
-import { site } from "@/content/site";
 import { adminVerifyApi } from "@/lib/admin";
 import { ApiError } from "@/lib/auth";
 import { refreshSession, signOut, useSession } from "@/lib/session";
+import BrandLogo from "@/components/BrandLogo";
 
 const navItems = [
   { href: "/admin", label: "Overview" },
@@ -118,12 +118,12 @@ export default function AdminShell({ title, intro, children }: { title: string; 
   return (
     <div className="flex min-h-dvh flex-col bg-cream lg:flex-row">
       <aside className="flex flex-col gap-6 bg-ink px-6 py-6 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[280px] lg:flex-none lg:gap-8 lg:py-8">
-        <div className="flex items-baseline gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/"
-            className="w-fit rounded font-serif text-[30px] font-semibold leading-none text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
+            className="flex w-fit items-center rounded py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
           >
-            {site.name}
+            <BrandLogo tone="silver" height={24} />
           </Link>
           <span className="rounded-full bg-peach px-2.5 py-0.5 text-xs font-semibold text-ink">Admin</span>
         </div>

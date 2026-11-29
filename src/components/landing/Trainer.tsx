@@ -16,7 +16,7 @@ export default function Trainer() {
           The person behind <em className="text-peach">the method.</em>
         </h2>
         <p className="m-0 max-w-[600px] text-[19px] text-mist">
-          I’m {site.fullName}. My interest in looksmaxing started with my own transformation. I began by working on my
+          I’m {site.fullName}, the founder of {site.name}. My interest in looksmaxing started with my own transformation. I began by working on my
           physique, losing weight and building muscle.
         </p>
         <p className="m-0 max-w-[600px] text-[19px] text-mist">
@@ -29,8 +29,9 @@ export default function Trainer() {
           understand the individual, identify the priorities and build a practical strategy around them.
         </p>
 
-        <div className="mt-2 grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-4">
-          <div className="flex flex-col gap-1 rounded-3xl bg-ink-deep p-6">
+        <div className="mt-2 grid w-full grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+          {/* The handle takes the full row, the numbers sit side by side below it. */}
+          <div className="flex flex-col gap-1 rounded-3xl bg-ink-deep p-6 min-[420px]:col-span-2">
             <span className="text-[13px] font-semibold text-mist">Instagram</span>
             <span className="break-words text-[22px] font-semibold">@{site.instagram.handle}</span>
           </div>
@@ -38,6 +39,18 @@ export default function Trainer() {
             <span className="font-serif text-[56px] font-medium leading-none">{site.stats.followers}</span>
             <span className="text-sm text-ink-soft">Instagram followers</span>
           </div>
+          {site.stats.clientsCoached && (
+            <div className="flex flex-col rounded-3xl bg-ink-deep p-6">
+              <span className="font-serif text-[56px] font-medium leading-none">{site.stats.clientsCoached}</span>
+              <span className="text-sm text-mist">People coached</span>
+            </div>
+          )}
+          {site.stats.countries && (
+            <div className="flex flex-col rounded-3xl bg-ink-deep p-6">
+              <span className="font-serif text-[56px] font-medium leading-none">{site.stats.countries}</span>
+              <span className="text-sm text-mist">Countries</span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3">

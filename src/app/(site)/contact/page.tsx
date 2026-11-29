@@ -40,7 +40,7 @@ export default function ContactPage() {
 
       <h2>Business details</h2>
       <p>
-        {orPlaceholder(site.businessName, "Business name")}
+        {site.name}, run by {orPlaceholder(site.businessName, "Business name")}
         <br />
         {site.businessType}
         <br />

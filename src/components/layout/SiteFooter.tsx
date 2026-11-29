@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { InstagramIcon, ShieldIcon, YouTubeIcon } from "@/components/icons";
 import { legalLinks, site } from "@/content/site";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function SiteFooter() {
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach";
@@ -10,7 +11,7 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
         <div className="flex flex-wrap items-start justify-between gap-x-14 gap-y-7">
           <div className="flex flex-col gap-2">
-            <div className="font-serif text-[34px] font-semibold leading-[1.1]">{site.name}</div>
+            <BrandLogo tone="silver" height={44} className="mb-2" />
             <p className="m-0 max-w-[320px] text-[15px] text-mist">
               {site.tagline} {site.motto}
             </p>
@@ -53,11 +54,11 @@ export default function SiteFooter() {
 
         <p className="m-0 flex max-w-[640px] items-start gap-3 rounded-2xl bg-ink-deep p-4 text-sm text-mist">
           <ShieldIcon className="mt-0.5 flex-none text-peach" />
-          My team and I never ask for your OTP, UPI PIN or card CVV. Pay only through this website.
+          We never ask for your OTP, UPI PIN or card CVV. Pay only through this website.
         </p>
 
         <div className="border-t border-ink-deep pt-6 text-sm text-mist">
-          © {site.copyrightYear} {site.fullName}. All rights reserved.
+          © {site.copyrightYear} {site.name}, run by {site.fullName}. All rights reserved.
         </div>
       </div>
     </footer>

@@ -20,7 +20,7 @@ export default function Courses() {
             <Eyebrow>01 — The Starter Guide</Eyebrow>
             <h3 className="m-0 mb-1 mt-0.5 font-serif text-[34px] font-medium leading-[1.1]">PDF Course</h3>
             <p className="m-0 text-[15px] text-ink-soft">
-              A practical introduction to my approach to maximizing your looks. Structured educational guide · Learn at your own
+              A practical introduction to our approach to maximizing your looks. Structured educational guide · Learn at your own
               pace · Read inside your private course dashboard · 30-day access.
             </p>
           </div>
@@ -36,7 +36,7 @@ export default function Courses() {
             <h3 className="m-0 mb-1 mt-0.5 font-serif text-[34px] font-medium leading-[1.1]">Video Course + Community</h3>
             <p className="m-0 text-[15px] text-mist">
               Go beyond reading. Learn through detailed video lessons and become part of the community. Full video course
-              · Structured educational modules · Access to my Skool community · Member-only resources and extras · Learn
+              · Structured educational modules · Access to our Skool community · Member-only resources and extras · Learn
               at your own pace.
             </p>
           </div>

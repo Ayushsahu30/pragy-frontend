@@ -31,7 +31,7 @@ export type ChangeKind = "CANCEL" | "RESCHEDULE";
 export const callPages: Record<CallProduct, string> = { "team-call": "/team-call", consultation: "/consultation" };
 
 export const callNames: Record<CallProduct, string> = {
-  "team-call": "Discovery call with my team",
+  "team-call": "Discovery call with our team",
   consultation: "Private consultation with Pragy",
 };
 

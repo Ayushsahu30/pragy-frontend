@@ -15,7 +15,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms & Conditions" updated={site.legalUpdated}>
       <p>
-        These terms apply when you use this website or buy anything from {business}, an individual based in{" "}
+        These terms apply when you use this website or buy anything from {site.name}, run by {business}, an individual based in{" "}
         {site.businessAddress}. By creating an account or making a purchase, you agree to them.
       </p>
 

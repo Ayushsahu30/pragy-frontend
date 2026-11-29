@@ -7,10 +7,10 @@ export const ptPlansPage = {
   eyebrow: "Personal coaching plans",
   title: "Pick your plan.",
   intro:
-    "Always one on one with me. Your facial analysis is done by me, personally. Your plan is built by me for your face, not copied from a template. When you message, you are talking to me.",
+    "Always one on one with Pragy, our founder. Your facial analysis is done by Pragy, personally. Your plan is built for your face, not copied from a template. When you message, you are talking to Pragy.",
   bonus: "Bonus: Skool community access for as long as your plan runs.",
-  afterPayment: "After you pay, my team messages you on WhatsApp to begin your onboarding.",
-  notSure: "Not sure which plan? Book a call with my team. They explain Premium, Elite and Diamond in plain words.",
+  afterPayment: "After you pay, our team messages you on WhatsApp to begin your onboarding.",
+  notSure: "Not sure which plan? Book a call with our team. They explain Premium, Elite and Diamond in plain words.",
   safety: "We never ask for your OTP, UPI PIN or card CVV. Pay only on this page.",
 };
 
@@ -20,8 +20,8 @@ export const ptPlanDetails: Record<
 > = {
   premium: {
     label: "Plan one",
-    tagline: "The complete plan, built by me. A strategy call each month and a weekly check-in.",
-    bestFor: "you want a clear plan and a regular touchpoint with me.",
+    tagline: "The complete plan, built by Pragy. A strategy call each month and a weekly check-in.",
+    bestFor: "you want a clear plan and a regular touchpoint with Pragy.",
     includes: [
       "Facial analysis by Pragy",
       "1 strategy call every month",
@@ -33,7 +33,7 @@ export const ptPlanDetails: Record<
   },
   elite: {
     label: "Plan two",
-    tagline: "More of me. A video call every 15 days to update your plan, and a check-in every other day.",
+    tagline: "More of Pragy. A video call every 15 days to update your plan, and a check-in every other day.",
     bestFor: "you want your plan updated often and regular eyes on your progress.",
     includes: [
       "Facial analysis by Pragy",
@@ -45,8 +45,8 @@ export const ptPlanDetails: Record<
   },
   diamond: {
     label: "Plan three",
-    tagline: "Maximum attention. Two video calls with me every week and your questions answered daily.",
-    bestFor: "you want the fastest, closest, most hands-on version of working with me.",
+    tagline: "Maximum attention. Two video calls with Pragy every week and your questions answered daily.",
+    bestFor: "you want the fastest, closest, most hands-on version of working with Pragy.",
     includes: [
       "Facial analysis by Pragy",
       "2 video calls with Pragy every week",

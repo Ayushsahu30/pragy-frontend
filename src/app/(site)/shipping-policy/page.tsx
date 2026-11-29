@@ -47,7 +47,7 @@ export default function ShippingPolicyPage() {
           online at the booked time.
         </li>
         <li>
-          <strong>Personal coaching plans:</strong> your plan starts after payment. My team contacts you on WhatsApp or
+          <strong>Personal coaching plans:</strong> your plan starts after payment. Our team contacts you on WhatsApp or
           email within 2 working days to begin.
         </li>
       </ul>
@@ -70,7 +70,7 @@ export default function ShippingPolicyPage() {
 
       <h2>Who provides these services</h2>
       <p>
-        {site.businessName}, {site.businessType}, {site.businessAddress}.
+        {site.name}, run by {site.businessName}, {site.businessType}, {site.businessAddress}.
       </p>
     </LegalPage>
   );

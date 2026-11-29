@@ -7,7 +7,7 @@ const points = [
   "Your current physique and appearance goals.",
   "Your skincare, grooming and lifestyle routine.",
   "Areas you want to improve.",
-  "What I would prioritise in your situation.",
+  "What Pragy would prioritise in your situation.",
   "Your next steps.",
 ];
 
@@ -22,14 +22,14 @@ export default function Consultation() {
       <div className="flex flex-col items-center gap-4">
         <Eyebrow>Direct access to Pragy</Eyebrow>
         <h2 className={`${sectionTitleClass} max-w-[820px]`}>
-          Want my personal <em>advice?</em>
+          Want Pragy’s personal <em>advice?</em>
         </h2>
         <p className="m-0 max-w-[600px] text-[19px] text-ink-soft">
           Sometimes you don’t need an entire coaching programme. You just need an experienced perspective on your
           current situation.
         </p>
         <p className="m-0 max-w-[600px] text-[19px] text-ink-soft">
-          Book a private 30-minute consultation with me. During the session, we can discuss:
+          Book a private 30-minute consultation with Pragy, our founder. During the session, you can discuss:
         </p>
       </div>
 

@@ -15,8 +15,8 @@ const card = "rounded-3xl border border-line bg-white p-6";
 const offers: Record<CallProduct, { eyebrow: string; title: string; note: string; cta: string }> = {
   "team-call": {
     eyebrow: `Discovery session · ${formatINR(prices.teamCall.amount)}`,
-    title: "With my team",
-    note: "100% refundable if you decide not to join.",
+    title: "With our team",
+    note: "100% refundable if you don’t join a programme.",
     cta: `Book ${formatINR(prices.teamCall.amount)} call`,
   },
   consultation: {

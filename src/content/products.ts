@@ -27,10 +27,10 @@ export const products = {
     metaTitle: "Webinar with Pragy",
     eyebrow: "Live webinar",
     title: "Webinar with Pragy",
-    intro: "A live online session with me. Learn what to work on first for your appearance, and ask me your questions live.",
+    intro: "A live online session with Pragy, our founder. Learn what to work on first for your appearance, and ask your questions live.",
     includesTitle: "What you get",
     includes: [
-      "A live session with me",
+      "A live session with Pragy",
       "The schedule and private meeting link in your dashboard, right after payment",
       "Questions answered live",
     ],
@@ -49,7 +49,7 @@ export const products = {
     metaTitle: "PDF Course: The Starter Guide",
     eyebrow: "01 — The Starter Guide",
     title: "PDF Course",
-    intro: "A practical introduction to my approach to maximizing your looks.",
+    intro: "A practical introduction to our approach to maximizing your looks.",
     includesTitle: "What you get",
     includes: [
       "Structured educational guide",
@@ -72,7 +72,7 @@ export const products = {
     includes: [
       "Full video course",
       "Structured educational modules",
-      "Access to my Skool community",
+      "Access to our Skool community",
       "Member-only resources and extras",
       "Learn at your own pace",
     ],
@@ -89,7 +89,7 @@ export const products = {
     eyebrow: "Not sure where to start?",
     title: "Let’s figure that out first.",
     intro:
-      "Not everyone needs the same approach. Book a discovery session with my team. We’ll understand your goals, assess where you currently stand and help you identify the right course or coaching option.",
+      "Not everyone needs the same approach. Book a discovery session with our team. We’ll understand your goals, assess where you currently stand and help you identify the right course or coaching option.",
     includesTitle: "In the session",
     includes: [
       "Discuss your appearance goals.",
@@ -99,9 +99,9 @@ export const products = {
     price: prices.teamCall,
     priceLabel: "Discovery session",
     priceNotes: [
-      "100% refundable if you decide not to join.",
+      "100% refundable if you don’t join a programme.",
       `If you decide to join one of our programmes, your ${team} payment is adjusted against the programme price.`,
-      "If you decide not to proceed, you receive a full refund. Ask for it on WhatsApp within 15 days of booking.",
+      "If you attend the call and decide not to join a programme, you receive a full refund. Ask for it on WhatsApp within 15 days of booking. A missed call is not refunded.",
       "One change per booking: you can ask once to cancel or reschedule, and only one reschedule is allowed. No-show means no refund.",
     ],
     cta: { label: "Book Your Discovery Session", href: buyHref },
@@ -111,15 +111,15 @@ export const products = {
   consultation: {
     metaTitle: "Private consultation with Pragy",
     eyebrow: "Direct access to Pragy",
-    title: "Want my personal advice?",
+    title: "Want Pragy’s personal advice?",
     intro:
-      "Sometimes you don’t need an entire coaching programme. You just need an experienced perspective on your current situation. Book a private 30-minute consultation with me.",
-    includesTitle: "During the session, we can discuss",
+      "Sometimes you don’t need an entire coaching programme. You just need an experienced perspective on your current situation. Book a private 30-minute consultation with Pragy, our founder.",
+    includesTitle: "During the session, you can discuss",
     includes: [
       "Your current physique and appearance goals.",
       "Your skincare, grooming and lifestyle routine.",
       "Areas you want to improve.",
-      "What I would prioritise in your situation.",
+      "What Pragy would prioritise in your situation.",
       "Your next steps.",
     ],
     price: prices.consultation,

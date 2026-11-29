@@ -8,11 +8,11 @@ const team = formatINR(prices.teamCall.amount);
 const questions = [
   {
     q: "Where should I start?",
-    a: `If you’re unsure, book the ${team} discovery session. My team will understand your goals and recommend the most suitable starting point.`,
+    a: `If you’re unsure, book the ${team} discovery session. Our team will understand your goals and recommend the most suitable starting point.`,
   },
   {
     q: `Is the ${team} discovery session refundable?`,
-    a: "Yes. If you decide not to join a programme, the entire amount is refunded. Ask for the refund on WhatsApp within 15 days of booking. If you join, the payment is adjusted against your programme price.",
+    a: "Yes, if you attend the call and decide not to join a programme, the entire amount is refunded. If you miss the call, it is not refunded. Ask for the refund on WhatsApp within 15 days of booking. If you join, the payment is adjusted against your programme price.",
   },
   {
     q: `Is the ${formatINR(prices.consultation.amount)} private consultation refundable?`,
@@ -40,7 +40,7 @@ const questions = [
   },
   {
     q: "How do I apply for personal coaching?",
-    a: "Complete the application form on this website. You’ll be redirected to WhatsApp to send your details to my team.",
+    a: "Complete the application form on this website. You’ll be redirected to WhatsApp to send your details to our team.",
   },
 ];
 

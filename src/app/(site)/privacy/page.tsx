@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated={site.legalUpdated}>
       <p>
-        This policy explains what personal data {business} (“we”, “us”) collects through this website, why we collect
+        This policy explains what personal data {site.name}, run by {business} (“we”, “us”), collects through this website, why we collect
         it, and how you can control it.
       </p>
 
