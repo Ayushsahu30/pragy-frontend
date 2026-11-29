@@ -1,4 +1,4 @@
-import { call } from "@/lib/auth";
+import { ApiError, call } from "@/lib/auth";
 
 /** My account data from the backend: what the user owns, badges, payments, vault. */
 
@@ -17,13 +17,17 @@ export type OrderListItem = {
   paidAt: string | null;
 };
 
+/** Vault files are shown on the website only, never downloaded. */
+export type VaultKind = "pdf" | "image" | "video";
+
 export type VaultItem = {
   id: string;
   title: string;
   description: string | null;
-  contentType: string;
-  sizeBytes: number;
+  kind: VaultKind;
 };
+
+export type VaultItemInfo = VaultItem & { pageCount: number | null };
 
 export const accountApi = {
   overview: () => call<AccountOverview>("/account/overview"),
@@ -31,8 +35,23 @@ export const accountApi = {
   vault: () => call<{ items: VaultItem[] }>("/vault"),
 };
 
-/** Address of a vault file's download (the backend checks access again). */
-export const vaultFileHref = (id: string) => `/api/vault/${encodeURIComponent(id)}/file`;
+/** A watermarked picture from the backend (a vault PDF page or picture). */
+async function fetchPicture(path: string): Promise<Blob> {
+  const res = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store" });
+  if (res.ok) return res.blob();
+  const body = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
+  throw new ApiError(body?.code ?? `HTTP_${res.status}`, body?.message ?? "This could not be loaded.", res.status);
+}
+
+export const vaultApi = {
+  info: (id: string) => call<VaultItemInfo>(`/vault/${encodeURIComponent(id)}`),
+  page: (id: string, page: number) => fetchPicture(`/vault/${encodeURIComponent(id)}/pages/${page}`),
+  image: (id: string) => fetchPicture(`/vault/${encodeURIComponent(id)}/image`),
+  /** The video address for the website's own player (played in pieces, never downloaded). */
+  videoSrc: (id: string) => `/api/vault/${encodeURIComponent(id)}/video`,
+};
+
+export const vaultKindLabel: Record<VaultKind, string> = { pdf: "PDF", image: "Picture", video: "Video" };
 
 /** "1.2 MB", "340 KB". */
 export function formatSize(bytes: number): string {

@@ -1,0 +1,415 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
+import { formatIstDateTime } from "@/lib/admin";
+import {
+  type BackupStatus,
+  type CoursePdfInfo,
+  filesApi,
+  formatBytes,
+  uploadFile,
+  VAULT_ACCEPT,
+  type VaultItem,
+} from "@/lib/admin-files";
+
+/**
+ * Who can see a vault file. Each choice covers one or more products; the
+ * three coaching plans each cover their 1, 3 and 6 month options.
+ * (The discovery call is not offered: it is a call, not a course.)
+ */
+const buyerGroups: { label: string; match: (slug: string) => boolean }[] = [
+  { label: "PDF course", match: (s) => s === "pdf-course" },
+  { label: "Live webinar", match: (s) => s === "webinar" },
+  { label: "Video course and community", match: (s) => s === "video-course" },
+  { label: "Private consultation with Pragy", match: (s) => s === "consultation" },
+  { label: "Personal coaching: Premium", match: (s) => s.startsWith("pt-premium-") },
+  { label: "Personal coaching: Elite", match: (s) => s.startsWith("pt-elite-") },
+  { label: "Personal coaching: Diamond", match: (s) => s.startsWith("pt-diamond-") },
+];
+
+/** The buyer groups a vault file is shown to, in words. */
+function groupNames(slugs: string[]): string {
+  return buyerGroups
+    .filter((g) => slugs.some(g.match))
+    .map((g) => g.label)
+    .join(", ");
+}
+
+/** Admin: the PDF course file, the members' vault and the database backups. */
+export default function AdminFiles() {
+  return (
+    <AdminShell
+      title="Files & backups"
+      intro="Upload the PDF course and members' vault files to private storage, and check the nightly database backups."
+    >
+      <div className="flex flex-col gap-10">
+        <CoursePdf />
+        <Vault />
+        <Backups />
+      </div>
+    </AdminShell>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-4">
+      <h2 className={adminUi.sectionTitle}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Progress({ share }: { share: number }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
+        <div className="h-full rounded-full bg-ink transition-[width]" style={{ width: `${Math.round(share * 100)}%` }} />
+      </div>
+      <span className="w-12 text-right text-sm tabular-nums">{Math.round(share * 100)}%</span>
+    </div>
+  );
+}
+
+/** The course PDF: what is live, and uploading a new one. */
+function CoursePdf() {
+  const [info, setInfo] = useState<CoursePdfInfo | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    filesApi.coursePdf().then(setInfo, (e) => setError(adminErrorMessage(e)));
+  }, [reload]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const key = await uploadFile("course-pdf", file, setProgress);
+      setProgress(null);
+      const done = await filesApi.setCoursePdf(key);
+      setNotice(`The course is now live: ${done.pageCount} pages, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`);
+      setFile(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(err instanceof Error && !("code" in err) ? err.message : adminErrorMessage(err));
+    }
+    setProgress(null);
+    setBusy(false);
+  }
+
+  return (
+    <Section title="PDF course">
+      <div className={`${adminUi.card} flex flex-col gap-4`}>
+        <p className="m-0 text-[15px]">
+          {!info
+            ? "Loading…"
+            : info.uploaded
+              ? `Live now: ${info.pageCount ?? "?"} pages, ${formatBytes(info.sizeBytes)}. Uploading a new file replaces it for everyone.`
+              : "No course file yet: buyers see “being prepared”. Upload the PDF to put it live."}
+        </p>
+        {info && !info.directUploads && (
+          <p className={adminUi.error}>Uploads are off: the backend is not connected to Cloudflare R2.</p>
+        )}
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
+            <label htmlFor="course-file" className={adminUi.label}>
+              PDF file <span className="font-normal text-ink-soft">(up to 5 GB)</span>
+            </label>
+            <input
+              id="course-file"
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className={`${adminUi.input} h-auto py-2.5`}
+            />
+          </div>
+          <button type="submit" disabled={!file || busy || !info?.directUploads} className={adminUi.smallButton("dark")}>
+            {busy ? "Uploading…" : info?.uploaded ? "Replace the course" : "Upload the course"}
+          </button>
+        </form>
+        {progress !== null && <Progress share={progress} />}
+        {busy && progress === null && <p className="m-0 text-sm text-ink-soft">Checking the PDF…</p>}
+        {error && <p role="alert" className={adminUi.error}>{error}</p>}
+        {notice && <p role="status" className={adminUi.success}>{notice}</p>}
+      </div>
+    </Section>
+  );
+}
+
+/** Members' vault: files shown only to people with active access to chosen products. */
+function Vault() {
+  const [data, setData] = useState<Awaited<ReturnType<typeof filesApi.vault>> | null>(null);
+  const [reload, setReload] = useState(0);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [products, setProducts] = useState<string[]>([]);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const handleError = useCallback((e: unknown) => setError(adminErrorMessage(e)), []);
+
+  useEffect(() => {
+    filesApi.vault().then(setData, handleError);
+  }, [reload, handleError]);
+
+  /** The product slugs a buyer group covers (from the products the backend knows). */
+  const groupSlugs = (match: (slug: string) => boolean) => (data?.products ?? []).map((p) => p.slug).filter(match);
+
+  async function add(e: FormEvent) {
+    e.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const key = await uploadFile("vault", file, setProgress);
+      setProgress(null);
+      await filesApi.addVault({ key, title: title.trim(), description: description.trim() || undefined, productSlugs: products });
+      setNotice(`“${title.trim()}” is in the vault.`);
+      setFile(null);
+      setTitle("");
+      setDescription("");
+      setProducts([]);
+      const input = document.getElementById("vault-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(err instanceof Error && !("code" in err) ? err.message : adminErrorMessage(err));
+    }
+    setProgress(null);
+    setBusy(false);
+  }
+
+  async function toggle(item: VaultItem) {
+    setNotice("");
+    try {
+      await filesApi.updateVault(item.id, { visible: !item.visible });
+      setReload((n) => n + 1);
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  async function remove(item: VaultItem) {
+    if (!window.confirm(`Delete “${item.title}”? The file is removed from storage and can't be brought back.`)) return;
+    setNotice("");
+    try {
+      await filesApi.deleteVault(item.id);
+      setNotice(`“${item.title}” was deleted.`);
+      setReload((n) => n + 1);
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  return (
+    <Section title="Members' vault">
+      <p className="m-0 text-sm text-ink-soft">
+        Bonus files for buyers. A file shows only to people whose access to one of its products is active right now.
+        Buyers open them on the website only: PDFs and pictures carry their email, videos play with their email
+        over them. Nothing can be downloaded.
+      </p>
+
+      <div className="relative overflow-x-auto rounded-3xl border border-line bg-white">
+        <table className={`${adminUi.table} min-w-[760px]`}>
+          <thead>
+            <tr className="border-b border-line text-[13px] text-ink-soft">
+              <th scope="col" className={adminUi.th}>File</th>
+              <th scope="col" className={adminUi.th}>Shown to buyers of</th>
+              <th scope="col" className={adminUi.th}>Size</th>
+              <th scope="col" className={adminUi.th}>Status</th>
+              <th scope="col" className={adminUi.th}><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data?.items.map((item) => (
+              <tr key={item.id} className="border-b border-line align-top last:border-0">
+                <td className={`${adminUi.td} min-w-[220px]`}>
+                  <span className="block font-semibold">{item.title}</span>
+                  <span className="block text-xs uppercase tracking-[0.14em] text-ink-soft">
+                    {item.kind === "pdf" ? "PDF" : item.kind === "image" ? "Picture" : item.kind === "video" ? "Video" : ""}
+                  </span>
+                  {!item.kind && (
+                    <span className="mt-1 block rounded-xl bg-cream p-2 text-rust-dark">
+                      Old file type: buyers can&apos;t open it. Delete it, and upload it again as PDF.
+                    </span>
+                  )}
+                  {item.description && <span className="block text-ink-soft">{item.description}</span>}
+                </td>
+                <td className={adminUi.td}>{groupNames(item.productSlugs)}</td>
+                <td className={`${adminUi.td} whitespace-nowrap`}>{formatBytes(item.sizeBytes)}</td>
+                <td className={adminUi.td}>
+                  <span className={`${adminUi.badge} ${item.visible ? "bg-peach" : "bg-sand"}`}>{item.visible ? "Shown" : "Hidden"}</span>
+                </td>
+                <td className={`${adminUi.td} text-right`}>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <button type="button" onClick={() => toggle(item)} className={`${adminUi.smallButton()} bg-white`}>
+                      {item.visible ? "Hide" : "Show"}
+                    </button>
+                    <button type="button" onClick={() => remove(item)} className={`${adminUi.smallButton()} bg-white`}>
+                      Delete…
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {data && data.items.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-ink-soft">No vault files yet.</td>
+              </tr>
+            )}
+            {!data && (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-ink-soft">Loading…</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <form onSubmit={add} className={`${adminUi.card} flex flex-col gap-4`}>
+        <h3 className="m-0 font-serif text-[26px] font-medium">Add a file</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="vault-file" className={adminUi.label}>
+              File <span className="font-normal text-ink-soft">(PDF, JPG, PNG, WebP, MP4 or WebM · up to 5 GB)</span>
+            </label>
+            <input id="vault-file" type="file" accept={VAULT_ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={`${adminUi.input} h-auto py-2.5`} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="vault-title" className={adminUi.label}>Title <span className="font-normal text-ink-soft">(buyers see it)</span></label>
+            <input id="vault-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={adminUi.input} />
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <label htmlFor="vault-desc" className={adminUi.label}>Short description <span className="font-normal text-ink-soft">(optional)</span></label>
+            <input id="vault-desc" value={description} maxLength={400} onChange={(e) => setDescription(e.target.value)} className={adminUi.input} />
+          </div>
+        </div>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className={`${adminUi.label} mb-1.5 p-0`}>Show to buyers of</legend>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {data &&
+              buyerGroups.map((g) => {
+                const slugs = groupSlugs(g.match);
+                if (slugs.length === 0) return null;
+                return (
+                  <label
+                    key={g.label}
+                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[14px] border border-field bg-white px-3.5 text-sm has-[:checked]:border-ink has-[:checked]:bg-peach"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={slugs.every((s) => products.includes(s))}
+                      onChange={(e) =>
+                        setProducts((list) =>
+                          e.target.checked
+                            ? [...new Set([...list, ...slugs])]
+                            : list.filter((s) => !slugs.includes(s)),
+                        )
+                      }
+                      className="accent-ink"
+                    />
+                    {g.label}
+                  </label>
+                );
+              })}
+          </div>
+        </fieldset>
+        {progress !== null && <Progress share={progress} />}
+        {error && <p role="alert" className={adminUi.error}>{error}</p>}
+        {notice && <p role="status" className={adminUi.success}>{notice}</p>}
+        <div>
+          <button
+            type="submit"
+            disabled={busy || !file || title.trim().length < 2 || products.length === 0 || !data?.directUploads}
+            className={adminUi.smallButton("dark")}
+          >
+            {busy ? "Uploading…" : "Upload to the vault"}
+          </button>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+/** Nightly encrypted database backups: last run, stored copies, and "Back up now". */
+function Backups() {
+  const [status, setStatus] = useState<BackupStatus | null>(null);
+  const [reload, setReload] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    filesApi.backups().then(setStatus, (e) => setError(adminErrorMessage(e)));
+  }, [reload]);
+
+  async function runNow() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const r = await filesApi.runBackup();
+      setNotice(`Backup saved (${formatBytes(r.sizeBytes)}).`);
+      setReload((n) => n + 1);
+    } catch (e) {
+      setError(adminErrorMessage(e));
+    }
+    setBusy(false);
+  }
+
+  return (
+    <Section title="Database backups">
+      <div className={`${adminUi.card} flex flex-col gap-4`}>
+        {!status ? (
+          <p className="m-0 text-[15px]">Loading…</p>
+        ) : (
+          <>
+            <p className="m-0 text-[15px]">
+              {status.enabled
+                ? `Every night after 3 am, the whole database is copied, encrypted and saved to ${status.where}. The last ${status.keepDays} days are kept.`
+                : "Backups are OFF: the backend has no BACKUP_ENCRYPTION_KEY."}
+            </p>
+            {status.last && (
+              <p className={status.last.ok ? adminUi.success : adminUi.error}>
+                Last backup {status.last.ok ? "worked" : "FAILED"}: {formatIstDateTime(status.last.at)} IST
+                {status.last.ok ? `, ${formatBytes(status.last.sizeBytes)}` : ` — ${status.last.error}`}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={runNow} disabled={busy || !status.enabled} className={adminUi.smallButton("dark")}>
+                {busy ? "Backing up…" : "Back up now"}
+              </button>
+              <span className="text-sm text-ink-soft">
+                {status.count} stored ({status.environment})
+              </span>
+            </div>
+            {status.backups.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+                {status.backups.slice(0, 10).map((b) => (
+                  <li key={b.key} className="flex flex-wrap justify-between gap-2 border-b border-line py-1.5 last:border-0">
+                    <span>{formatIstDateTime(b.createdAt)} IST</span>
+                    <span className="text-ink-soft">{formatBytes(b.sizeBytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+        {error && <p role="alert" className={adminUi.error}>{error}</p>}
+        {notice && <p role="status" className={adminUi.success}>{notice}</p>}
+      </div>
+    </Section>
+  );
+}

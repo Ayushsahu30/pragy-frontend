@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
-import { accountApi, formatSize, type VaultItem, vaultFileHref } from "@/lib/account";
+import { accountApi, type VaultItem, vaultKindLabel } from "@/lib/account";
 
 /**
  * Dashboard section: bonus files for members. The backend only sends the
- * files this user's active access allows.
+ * files this user's active access allows. They open on the website only
+ * (with the member's email on them), never as downloads.
  */
 export default function MyVault({ sectionTitle, isMember }: { sectionTitle: string; isMember: boolean }) {
   const [items, setItems] = useState<VaultItem[] | null>(null);
@@ -44,12 +45,14 @@ export default function MyVault({ sectionTitle, isMember }: { sectionTitle: stri
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4 p-0">
           {items.map((item) => (
             <li key={item.id} className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-6">
-              <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">Bonus file</p>
+              <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">
+                Bonus {vaultKindLabel[item.kind].toLowerCase()}
+              </p>
               <h3 className="m-0 font-serif text-[24px] font-medium leading-[1.15]">{item.title}</h3>
               {item.description && <p className="m-0 text-sm text-ink-soft">{item.description}</p>}
-              <a href={vaultFileHref(item.id)} download className={buttonClass("outline", "mt-auto min-h-[46px] bg-white px-5")}>
-                Download · {formatSize(item.sizeBytes)}
-              </a>
+              <Link href={`/vault/${encodeURIComponent(item.id)}`} className={buttonClass("outline", "mt-auto min-h-[46px] bg-white px-5")}>
+                {item.kind === "video" ? "Watch" : "Open"}
+              </Link>
             </li>
           ))}
         </ul>
