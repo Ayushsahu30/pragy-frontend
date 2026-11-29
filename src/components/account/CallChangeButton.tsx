@@ -5,7 +5,7 @@ import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { site } from "@/content/site";
 import { ApiError } from "@/lib/auth";
-import { type ChangeKind, callNames, callsApi, formatCallTime, type MyCall } from "@/lib/calls";
+import { type CallProduct, type ChangeKind, callNames, callsApi, formatCallTime, type MyCall } from "@/lib/calls";
 
 const fieldClass =
   "w-full rounded-[14px] border border-field bg-white px-4 py-3 font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rust";
@@ -13,11 +13,17 @@ const fieldClass =
 /** A short reference the team can match with the booking. */
 const bookingRef = (id: string) => id.slice(-8).toUpperCase();
 
-/** The message WhatsApp opens with. */
+/** The calls as the customer names them in their own WhatsApp message. */
+const callNamesForCustomer: Record<CallProduct, string> = {
+  "team-call": "discovery call with your team",
+  consultation: "private consultation with Pragy",
+};
+
+/** The message WhatsApp opens with (written by the customer, to us). */
 function buildMessage(call: MyCall, kind: ChangeKind, reason: string, freeTimes: string, email: string): string {
   const what = kind === "CANCEL" ? "cancel" : "reschedule";
   return (
-    `Hi, I want to ${what} my ${callNames[call.productSlug]} on ${formatCallTime(call.startsAt)} ` +
+    `Hi, I want to ${what} my ${callNamesForCustomer[call.productSlug]} on ${formatCallTime(call.startsAt)} ` +
     `(booking ref ${bookingRef(call.id)}, ${email}). Reason: ${reason}.` +
     (kind === "RESCHEDULE" ? ` I am free: ${freeTimes}.` : "")
   );
