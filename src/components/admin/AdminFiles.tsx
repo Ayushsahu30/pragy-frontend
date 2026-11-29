@@ -36,6 +36,9 @@ function groupNames(slugs: string[]): string {
     .join(", ");
 }
 
+/** "1 page", "6 pages". */
+const pagesLabel = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`;
+
 /** Admin: the PDF course file, the members' vault and the database backups. */
 export default function AdminFiles() {
   return (
@@ -96,7 +99,7 @@ function CoursePdf() {
       const key = await uploadFile("course-pdf", file, setProgress);
       setProgress(null);
       const done = await filesApi.setCoursePdf(key);
-      setNotice(`The course is now live: ${done.pageCount} pages, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`);
+      setNotice(`The course is now live: ${pagesLabel(done.pageCount)}, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`);
       setFile(null);
       setReload((n) => n + 1);
     } catch (err) {
@@ -113,7 +116,7 @@ function CoursePdf() {
           {!info
             ? "Loading…"
             : info.uploaded
-              ? `Live now: ${info.pageCount ?? "?"} pages, ${formatBytes(info.sizeBytes)}. Uploading a new file replaces it for everyone.`
+              ? `Live now: ${info.pageCount ? pagesLabel(info.pageCount) : "? pages"}, ${formatBytes(info.sizeBytes)}. Uploading a new file replaces it for everyone.`
               : "No course file yet: buyers see “being prepared”. Upload the PDF to put it live."}
         </p>
         {info && !info.directUploads && (
