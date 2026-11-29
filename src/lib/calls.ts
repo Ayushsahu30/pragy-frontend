@@ -17,7 +17,12 @@ export type MyCall = {
   refunded: boolean;
   cancelledAt: string | null;
   cancelReason: string | null;
+  /** The latest cancel/reschedule request sent from My account, until the team handles it. */
+  changeRequestedAt: string | null;
+  changeRequestKind: ChangeKind | null;
 };
+
+export type ChangeKind = "CANCEL" | "RESCHEDULE";
 
 export const callPages: Record<CallProduct, string> = { "team-call": "/team-call", consultation: "/consultation" };
 
@@ -34,6 +39,12 @@ export const callsApi = {
     call<{ id: string; status: string; startsAt: string; meetingUrl: string | null }>(
       `/calls/bookings/${encodeURIComponent(id)}/rebook`,
       { method: "POST", body: JSON.stringify({ slotStart }) },
+    ),
+  /** Ask the team to cancel or move a booked call (they decide; nothing changes by itself). */
+  requestChange: (id: string, body: { kind: ChangeKind; reason: string; freeTimes?: string }) =>
+    call<{ id: string; changeRequestedAt: string; changeRequestKind: ChangeKind }>(
+      `/calls/bookings/${encodeURIComponent(id)}/change-request`,
+      { method: "POST", body: JSON.stringify(body) },
     ),
 };
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CallChangeButton from "@/components/account/CallChangeButton";
 import { buttonClass, Eyebrow } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
@@ -28,20 +29,21 @@ const offers: Record<CallProduct, { eyebrow: string; title: string; note: string
 
 const isCancelled = (c: MyCall) => c.refunded || c.status === "CANCELLED";
 
-export type MyCallsState = { calls: MyCall[] | null; now: number };
+export type MyCallsState = { calls: MyCall[] | null; now: number; refresh: () => void };
 
-/** Loads the user's calls once; shared by "Book a call" and "My calls". */
+/** Loads the user's calls; shared by "Book a call" and "My calls". */
 export function useMyCalls(enabled: boolean): MyCallsState {
-  const [state, setState] = useState<MyCallsState>({ calls: null, now: 0 });
+  const [loaded, setLoaded] = useState<{ calls: MyCall[] | null; now: number }>({ calls: null, now: 0 });
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     callsApi.mine().then(
       // "now" is when the list was loaded, to tell past calls from upcoming ones.
-      (r) => setState({ calls: r.calls, now: Date.now() }),
-      () => setState({ calls: [], now: Date.now() }),
+      (r) => setLoaded({ calls: r.calls, now: Date.now() }),
+      () => setLoaded((l) => ({ calls: l.calls ?? [], now: Date.now() })),
     );
-  }, [enabled]);
-  return state;
+  }, [enabled, reload]);
+  return { ...loaded, refresh: () => setReload((n) => n + 1) };
 }
 
 /** The calls the user can still book (not booked, or booked and cancelled). */
@@ -80,7 +82,16 @@ export function BookCalls({ state, sectionTitle }: { state: MyCallsState; sectio
 }
 
 /** Dashboard section: the user's booked calls (with Meet links) and recently cancelled ones. */
-export default function MyCalls({ state, sectionTitle }: { state: MyCallsState; sectionTitle: string }) {
+export default function MyCalls({
+  state,
+  sectionTitle,
+  email,
+}: {
+  state: MyCallsState;
+  sectionTitle: string;
+  /** The customer's email, quoted in the WhatsApp message for a change request. */
+  email: string;
+}) {
   const { calls, now } = state;
   const active = (calls ?? []).filter((c) => !isCancelled(c));
   // Cancelled calls stay visible for 30 days after their time, with the reason.
@@ -108,6 +119,7 @@ export default function MyCalls({ state, sectionTitle }: { state: MyCallsState; 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
           {live.map((c) => {
             const past = new Date(c.endsAt).getTime() < now;
+            const started = new Date(c.startsAt).getTime() <= now;
             const cancelled = isCancelled(c);
             return (
               <article key={c.id} className={`${card} flex flex-col gap-3.5`}>
@@ -156,9 +168,10 @@ export default function MyCalls({ state, sectionTitle }: { state: MyCallsState; 
                       <strong>{formatCallTime(c.startsAt)}</strong>
                       <span className="text-ink-soft"> · 30 minutes on Google Meet</span>
                     </p>
-                    {!past && (
-                      <p className="m-0 text-sm text-ink-soft">
-                        Need to change it? Message us on WhatsApp.
+                    {!started && c.changeRequestKind && (
+                      <p className="m-0 rounded-2xl bg-cream p-3.5 text-sm">
+                        You asked to {c.changeRequestKind === "CANCEL" ? "cancel" : "reschedule"} this call. Our team
+                        will reply on WhatsApp.
                       </p>
                     )}
                     {!past && c.meetingUrl && (
@@ -170,6 +183,9 @@ export default function MyCalls({ state, sectionTitle }: { state: MyCallsState; 
                       >
                         Join on Google Meet
                       </a>
+                    )}
+                    {!started && (
+                      <CallChangeButton call={c} email={email} onSent={state.refresh} />
                     )}
                   </>
                 )}

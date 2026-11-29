@@ -224,7 +224,7 @@ export default function Dashboard() {
           />
         )}
 
-        <MyCalls state={calls} sectionTitle={sectionTitle} />
+        <MyCalls state={calls} sectionTitle={sectionTitle} email={user.email} />
 
         <MyPayments sectionTitle={sectionTitle} />
 

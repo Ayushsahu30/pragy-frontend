@@ -34,6 +34,11 @@ type Dialog =
   | null;
 
 /** Admin: paid calls booked through Cal.com, with cancel and refund. */
+const requestLabel: Record<"CANCEL" | "RESCHEDULE", string> = {
+  CANCEL: "Asked to cancel",
+  RESCHEDULE: "Asked to reschedule",
+};
+
 export default function AdminBookings() {
   return (
     <AdminShell
@@ -54,11 +59,13 @@ function BookingsContent() {
     at: number;
     attention: number;
     decide: number;
+    requests: number;
     bookings: AdminBooking[];
   } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [handling, setHandling] = useState("");
   const handleError = useCallback((e: unknown) => setError(adminErrorMessage(e)), []);
   const key = `${when}|${product}|${reload}`;
   const result = loaded?.key === key ? loaded : null;
@@ -81,10 +88,24 @@ function BookingsContent() {
     setReload((r) => r + 1);
   }
 
+  /** The team dealt with a cancel/reschedule request without cancelling or moving the call. */
+  async function markHandled(b: AdminBooking) {
+    setHandling(b.id);
+    setNotice("");
+    try {
+      await manageApi.changeHandled(b.id);
+      done(`Request from ${b.user.name ?? b.user.email} marked as handled.`);
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setHandling("");
+    }
+  }
+
   function download() {
     if (!result) return;
     downloadCsv(`bookings-${when}-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ["When (IST)", "Call", "Name", "Email", "Phone", "Status", "Paid (₹)", "Cancelled by", "Reason", "Meet link"],
+      ["When (IST)", "Call", "Name", "Email", "Phone", "Status", "Paid (₹)", "Cancelled by", "Reason", "Customer request", "Request reason", "Free times", "Meet link"],
       ...result.bookings.map((b) => [
         formatIstDateTime(b.startsAt),
         callNames[b.productSlug],
@@ -95,12 +116,16 @@ function BookingsContent() {
         b.order.amountPaise / 100,
         b.cancelledBy ? cancelledByLabel[b.cancelledBy] : "",
         b.cancelReason,
+        b.changeRequestKind ? requestLabel[b.changeRequestKind] : "",
+        b.changeRequestReason,
+        b.changeRequestFreeTimes,
         b.meetingUrl,
       ]),
     ]);
   }
 
-  const count = (id: BookingsTab) => (id === "attention" ? loaded?.attention : id === "decide" ? loaded?.decide : 0) ?? 0;
+  const count = (id: BookingsTab) =>
+    (id === "attention" ? loaded?.attention : id === "decide" ? loaded?.decide : id === "upcoming" ? loaded?.requests : 0) ?? 0;
 
   return (
     <section aria-label="Bookings" className="flex flex-col gap-4">
@@ -152,6 +177,13 @@ function BookingsContent() {
         </div>
       </div>
 
+      {when === "upcoming" && (loaded?.requests ?? 0) > 0 && (
+        <p className="m-0 text-sm text-ink-soft">
+          Calls marked &ldquo;Asked to cancel&rdquo; or &ldquo;Asked to reschedule&rdquo; have a request from the
+          customer (also sent on WhatsApp). Review the reason, then cancel with or without a refund, move the call in
+          Cal.com to a time that suits you, or choose &ldquo;Mark handled&rdquo;.
+        </p>
+      )}
       {when === "decide" && (
         <p className="m-0 text-sm text-ink-soft">
           These calls were cancelled in Cal.com (by Pragy, the team or the customer) and the payment is still kept.
@@ -252,9 +284,33 @@ function BookingsContent() {
                     </span>
                     {b.cancelledBy && <span className="mt-1 block text-ink-soft">{cancelledByLabel[b.cancelledBy]}</span>}
                     {b.cancelReason && <span className="block text-ink">&ldquo;{b.cancelReason}&rdquo;</span>}
+                    {b.changeRequestKind && (
+                      <span className="mt-2 block rounded-2xl bg-cream p-3">
+                        <span className={`${adminUi.badge} bg-rust text-white`}>{requestLabel[b.changeRequestKind]}</span>
+                        {b.changeRequestedAt && (
+                          <span className="mt-1 block text-ink-soft">on {formatIstDateTime(b.changeRequestedAt)}</span>
+                        )}
+                        {b.changeRequestReason && (
+                          <span className="block text-ink">&ldquo;{b.changeRequestReason}&rdquo;</span>
+                        )}
+                        {b.changeRequestFreeTimes && (
+                          <span className="block text-ink">Free: {b.changeRequestFreeTimes}</span>
+                        )}
+                      </span>
+                    )}
                   </td>
                   <td className={`${adminUi.td} text-right`}>
                     <div className="flex flex-wrap justify-end gap-2">
+                      {b.changeRequestKind && (
+                        <button
+                          type="button"
+                          onClick={() => markHandled(b)}
+                          disabled={handling === b.id}
+                          className={`${adminUi.smallButton()} bg-white`}
+                        >
+                          {handling === b.id ? "Saving…" : "Mark handled"}
+                        </button>
+                      )}
                       {canCancel && (
                         <button
                           type="button"
