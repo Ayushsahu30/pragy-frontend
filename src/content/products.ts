@@ -102,6 +102,7 @@ export const products = {
       "100% refundable if you decide not to join.",
       `If you decide to join one of our programmes, your ${team} payment is adjusted against the programme price.`,
       "If you decide not to proceed, you receive a full refund. Ask for it on WhatsApp within 15 days of booking.",
+      "One change per booking: you can ask once to cancel or reschedule, and only one reschedule is allowed. No-show means no refund.",
     ],
     cta: { label: "Book Your Discovery Session", href: buyHref },
     ctaNote: "Pick your time slot, then pay.",
@@ -125,6 +126,7 @@ export const products = {
     priceLabel: "30 minutes · Private 1-on-1 session",
     priceNotes: [
       "This session is non-refundable. If you’re unsure whether you need personal guidance, start with the refundable discovery session.",
+      "One change per booking: you can ask once to reschedule, and only one reschedule is allowed. No-show means no refund.",
     ],
     cta: { label: "Book a Private Session", href: buyHref },
     ctaNote: "Pick your time slot, then pay.",

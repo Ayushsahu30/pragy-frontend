@@ -44,7 +44,7 @@ export const site = {
   businessAddress: "Indore, Madhya Pradesh, India",
   courtCity: "Indore, Madhya Pradesh",
   /** "Last updated" date on the legal pages. Change it whenever their text changes. */
-  legalUpdated: "21 November 2026",
+  legalUpdated: "30 November 2026",
 
   /** Link to the Skool community, for the ₹3,000 video course. */
   skoolUrl: "", // TODO(client)

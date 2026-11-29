@@ -17,9 +17,13 @@ export type MyCall = {
   refunded: boolean;
   cancelledAt: string | null;
   cancelReason: string | null;
-  /** The latest cancel/reschedule request sent from My account, until the team handles it. */
+  /** The ONE cancel/reschedule request allowed for this booking (kept after it is handled). */
   changeRequestedAt: string | null;
   changeRequestKind: ChangeKind | null;
+  /** When our team dealt with the request. */
+  changeHandledAt: string | null;
+  /** When our team moved the call to a new time. */
+  rescheduledAt: string | null;
 };
 
 export type ChangeKind = "CANCEL" | "RESCHEDULE";

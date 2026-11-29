@@ -28,6 +28,33 @@ export default function RefundPolicyPage() {
           {refundWindowDays} days are not accepted.
         </li>
         <li>If you join a programme, the {team} is adjusted against the programme price instead of refunded.</li>
+        <li>If you do not join the call (a no-show), there is no refund.</li>
+      </ul>
+
+      <h2>Cancelling or rescheduling a call</h2>
+      <p>These rules apply to both the {team} discovery session and the private consultation.</p>
+      <ul>
+        <li>You cannot cancel or move a call yourself, on this website or through the calendar email.</li>
+        <li>
+          <strong>One request per booking.</strong> From My account, choose &ldquo;Cancel or reschedule&rdquo; and tell
+          us the reason. It also opens WhatsApp so you can send it to our team. You can send only one request for each
+          booking.
+        </li>
+        <li>
+          Our team reviews your reason and replies on WhatsApp. We may refund the call (only where this policy allows),
+          offer a new time, or keep the booking as it is.
+        </li>
+        <li>
+          <strong>Only one reschedule is allowed.</strong> Tell us the dates and times you are free, and our team picks
+          the new time. After a call is moved once, no further changes are possible.
+        </li>
+        <li>
+          <strong>No-show:</strong> if you do not join within 15 minutes of the start time, including at a new time we
+          gave you, there is no refund and no new time.
+        </li>
+        <li>If the call cannot happen because of a technical problem on our side (for example Google Meet fails), we
+          give you a new time for free.</li>
+        <li>Once our team decides not to refund a call, that decision is final.</li>
       </ul>
 
       <h2>Webinar: refunded only if cancelled</h2>

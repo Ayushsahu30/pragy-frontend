@@ -6,7 +6,7 @@ import CallChangeButton from "@/components/account/CallChangeButton";
 import { buttonClass, Eyebrow } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
-import { type CallProduct, callNames, callPages, callsApi, formatCallTime, type MyCall } from "@/lib/calls";
+import { type CallProduct, callNames, callPages, callsApi, formatCallTime, formatDay, type MyCall } from "@/lib/calls";
 import { formatINR } from "@/lib/format";
 import { PT_PLANS_PATH } from "@/lib/pt";
 
@@ -168,11 +168,17 @@ export default function MyCalls({
                       <strong>{formatCallTime(c.startsAt)}</strong>
                       <span className="text-ink-soft"> · 30 minutes on Google Meet</span>
                     </p>
-                    {!started && c.changeRequestKind && (
+                    {!past && c.changeRequestKind && (
                       <p className="m-0 rounded-2xl bg-cream p-3.5 text-sm">
-                        You asked to {c.changeRequestKind === "CANCEL" ? "cancel" : "reschedule"} this call. Our team
-                        will reply on WhatsApp.
+                        {c.rescheduledAt
+                          ? "Your call was moved to this new time. No further changes are possible for this booking."
+                          : c.changeHandledAt
+                            ? `Our team has handled your request to ${c.changeRequestKind === "CANCEL" ? "cancel" : "reschedule"}. No further changes are possible for this booking.`
+                            : `You asked to ${c.changeRequestKind === "CANCEL" ? "cancel" : "reschedule"} this call${c.changeRequestedAt ? ` on ${formatDay(c.changeRequestedAt)}` : ""}. Our team will reply on WhatsApp. Only one request is allowed per booking.`}
                       </p>
+                    )}
+                    {!past && !c.changeRequestKind && c.rescheduledAt && (
+                      <p className="m-0 rounded-2xl bg-cream p-3.5 text-sm">Our team moved your call to this new time.</p>
                     )}
                     {!past && c.meetingUrl && (
                       <a
@@ -184,7 +190,7 @@ export default function MyCalls({
                         Join on Google Meet
                       </a>
                     )}
-                    {!started && (
+                    {!started && !c.changeRequestKind && (
                       <CallChangeButton call={c} email={email} onSent={state.refresh} />
                     )}
                   </>

@@ -45,6 +45,27 @@ export default function TermsPage() {
         Razorpay.
       </p>
 
+      <h2>Calls</h2>
+      <ul>
+        <li>You pick the time of your call when you book it, and you must join at that time.</li>
+        <li>
+          You cannot cancel or move a call yourself. You can send one request per booking, to cancel or to reschedule,
+          from My account. Our team reviews it and decides.
+        </li>
+        <li>
+          Only one reschedule is allowed per booking. You tell us when you are free and our team picks the new time. No
+          further changes are possible after that.
+        </li>
+        <li>
+          If you do not join within 15 minutes of the start time, the call counts as a no-show: there is no refund and
+          no new time.
+        </li>
+        <li>If the call cannot happen because of a technical problem on our side, we give you a new time for free.</li>
+      </ul>
+      <p>
+        The full rules are in our <Link href="/refund-policy">Refund Policy</Link>.
+      </p>
+
       <h2>Refunds</h2>
       <p>
         Refunds follow our <Link href="/refund-policy">Refund Policy</Link>.

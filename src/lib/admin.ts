@@ -268,6 +268,10 @@ export type AdminBooking = {
   changeRequestKind: "CANCEL" | "RESCHEDULE" | null;
   changeRequestReason: string | null;
   changeRequestFreeTimes: string | null;
+  /** When the team dealt with the request; the request stays (one per booking). */
+  changeHandledAt: string | null;
+  /** When an admin last moved the call from the website. */
+  rescheduledAt: string | null;
   user: { name: string | null; email: string; phone: string | null };
   order: { id: string; amountPaise: number; status: string; paidAt: string | null };
 };
@@ -288,6 +292,11 @@ export const manageApi = {
     call<{ id: string; refunded: true }>(`/admin/bookings/${encodeURIComponent(id)}/refund`, json("POST", { confirm: true })),
   noRefundBooking: (id: string) =>
     call<{ id: string; refunded: false }>(`/admin/bookings/${encodeURIComponent(id)}/no-refund`, json("POST")),
+  rescheduleBooking: (id: string, slotStart: string, reason: string) =>
+    call<{ id: string; startsAt: string; meetingUrl: string | null }>(
+      `/admin/bookings/${encodeURIComponent(id)}/reschedule`,
+      json("POST", reason ? { slotStart, reason } : { slotStart }),
+    ),
   changeHandled: (id: string) =>
     call<{ id: string; handled: true }>(`/admin/bookings/${encodeURIComponent(id)}/change-handled`, json("POST")),
 

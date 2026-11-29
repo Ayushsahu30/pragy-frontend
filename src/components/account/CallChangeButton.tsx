@@ -85,6 +85,8 @@ export default function CallChangeButton({
         tab?.close();
         setError(e.message);
         setBusy(false);
+        // Already sent from another tab, or the call changed: show the latest state.
+        if (e.status === 409) onSent();
         return;
       }
     }
@@ -139,20 +141,22 @@ export default function CallChangeButton({
             </button>
           </div>
 
-          <div className="flex flex-col gap-1.5 rounded-2xl bg-cream p-4 text-sm leading-[1.5]">
-            <p className="m-0">
-              Our team reviews your reason and replies on WhatsApp. Refunds and new times are decided by the team.
-            </p>
+          <ul className="m-0 flex list-disc flex-col gap-1.5 rounded-2xl bg-cream py-4 pl-8 pr-4 text-sm leading-[1.5]">
+            <li>
+              <strong>You can send only one request for this booking.</strong> After that, no more changes can be made
+              on the website.
+            </li>
+            <li>
+              Only one reschedule is allowed. Tell us when you are free and our team picks the new time. If you
+              can&apos;t join the new time, it counts as a no-show: no refund and no new time.
+            </li>
+            <li>Our team reviews your reason and replies on WhatsApp. Refunds and new times are decided by the team.</li>
             {consultation ? (
-              <p className="m-0">This consultation is non-refundable, and the time can&apos;t be changed by you.</p>
+              <li>This consultation is non-refundable.</li>
             ) : (
-              <p className="m-0">
-                You can still move this call yourself up to 10 hours before it starts, using the link in your Cal.com
-                email.
-              </p>
+              <li>A refund is possible only if you ask within 15 days of booking.</li>
             )}
-            <p className="m-0">For a new time, tell us when you are free and we will choose a time that suits.</p>
-          </div>
+          </ul>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
