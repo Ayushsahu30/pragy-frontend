@@ -33,6 +33,7 @@ const IGNORED_REFERRERS = [
   "acenshun.com",
   "localhost",
   "vercel.app",
+  "vercel.com", // the Vercel login in front of staging
   "razorpay.com",
   "accounts.google.com",
   "cal.com",
