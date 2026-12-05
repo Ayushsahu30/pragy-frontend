@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { buttonClass } from "@/components/ui";
 import {
   closeCookieSettings,
   consentPanel,
@@ -12,53 +11,50 @@ import {
   trackingAllowed,
 } from "@/lib/analytics";
 
+const button =
+  "inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust sm:flex-none";
+
 /**
- * The cookie banner. Shown on the first visit from Europe (see lib/region.ts),
- * and to anyone who opens "Cookie settings" in the footer. Both buttons are
- * equal: saying no is as easy as saying yes.
+ * The cookie banner: one short line and two equal buttons (saying no is as
+ * easy as saying yes). Shown on the first visit from Europe (see
+ * lib/region.ts), and to anyone who opens "Cookie settings" in the footer.
+ * The details are in the Privacy policy.
  */
 export default function ConsentBanner() {
   const panel = useSyncExternalStore(subscribeConsent, consentPanel, () => null);
   if (!panel) return null;
-  const allowed = panel === "settings" && trackingAllowed();
+  const settings = panel === "settings";
 
   return (
     <div
       role="dialog"
-      aria-labelledby="consent-title"
+      aria-label={settings ? "Cookie settings" : "Cookies"}
       aria-describedby="consent-text"
-      className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:px-6 sm:pb-6"
+      className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-6 sm:pb-5"
     >
-      <div className="mx-auto flex max-w-[760px] flex-col gap-4 rounded-3xl border border-line bg-white p-5 shadow-[0_12px_40px_rgba(72,60,50,0.18)] sm:p-6">
-        <div className="flex flex-col gap-1.5">
-          <h2 id="consent-title" className="m-0 font-serif text-[26px] font-semibold leading-tight">
-            {panel === "settings" ? "Cookie settings" : "Cookies on Acenshun"}
-          </h2>
-          <p id="consent-text" className="m-0 text-[15px] text-ink-soft">
-            We use cookies that keep you logged in and make payments work. With your OK, we also use Google Analytics
-            and Meta to see how visitors use the site and which ads work. No names, emails or phone numbers are shared
-            with them. <Link href="/privacy#cookies" className="font-semibold text-rust">Privacy policy</Link>
-          </p>
-          {panel === "settings" && (
-            <p className="m-0 text-sm font-semibold">
-              Right now: analytics and ads cookies are {allowed ? "on" : "off"}.
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <button type="button" onClick={() => saveConsent("granted")} className={buttonClass("dark", "sm:flex-1")}>
-            {panel === "settings" ? "Allow all cookies" : "Accept"}
+      <div className="mx-auto flex max-w-[880px] flex-col gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-[0_8px_30px_rgba(72,60,50,0.16)] sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+        <p id="consent-text" className="m-0 flex-1 text-sm text-ink-soft">
+          {settings
+            ? `Analytics and ad cookies are ${trackingAllowed() ? "on" : "off"}.`
+            : "We use cookies to improve the site and measure our ads."}{" "}
+          <Link href="/privacy#cookies" className="font-semibold whitespace-nowrap text-rust">
+            Privacy policy
+          </Link>
+        </p>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => saveConsent("granted")} className={`${button} bg-ink text-white hover:bg-ink-deep`}>
+            Accept
           </button>
-          <button type="button" onClick={() => saveConsent("denied")} className={buttonClass("outline", "sm:flex-1")}>
+          <button
+            type="button"
+            onClick={() => saveConsent("denied")}
+            className={`${button} border border-ink text-ink hover:bg-cream`}
+          >
             Only necessary
           </button>
-          {panel === "settings" && (
-            <button
-              type="button"
-              onClick={closeCookieSettings}
-              className="min-h-[52px] rounded-full px-5 text-[15px] font-semibold text-ink-soft underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust"
-            >
-              Close
+          {settings && (
+            <button type="button" onClick={closeCookieSettings} aria-label="Close" className={`${button} flex-none px-3 text-ink-soft hover:text-ink`}>
+              ✕
             </button>
           )}
         </div>
