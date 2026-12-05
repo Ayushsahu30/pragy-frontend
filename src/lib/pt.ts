@@ -1,3 +1,4 @@
+import { readAttribution } from "@/lib/attribution";
 import { call } from "@/lib/auth";
 import type { PlanDuration } from "@/content/prices";
 
@@ -25,5 +26,8 @@ export type PtApplication = {
 export const ptApi = {
   /** Saves a coaching application. No login needed. */
   apply: (application: PtApplication) =>
-    call<{ id: string }>("/pt/leads", { method: "POST", body: JSON.stringify(application) }),
+    call<{ id: string }>("/pt/leads", {
+      method: "POST",
+      body: JSON.stringify({ ...application, attribution: readAttribution() }),
+    }),
 };

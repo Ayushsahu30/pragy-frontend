@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { site } from "@/content/site";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
 import { type CallProduct, type ChangeKind, callNames, callsApi, formatCallTime, type MyCall } from "@/lib/calls";
 
@@ -102,6 +103,7 @@ export default function CallChangeButton({
       const url = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(
         buildMessage(call, kind, reason, freeTimes, email),
       )}`;
+      track("whatsapp_click", { context: kind === "CANCEL" ? "call_cancel" : "call_reschedule" });
       if (tab) tab.location.href = url;
       else window.location.href = url;
     }

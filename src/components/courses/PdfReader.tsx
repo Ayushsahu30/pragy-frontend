@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { products } from "@/content/products";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
 import { courseApi, type CourseInfo } from "@/lib/payments";
 import { refreshSession, useSession } from "@/lib/session";
@@ -87,6 +88,11 @@ export default function PdfReader() {
       clearTimeout(timer);
     };
   }, [info, page, fetchPage, fail]);
+
+  // Which pages are read, for the reading report in Google Analytics.
+  useEffect(() => {
+    if (info) track("course_page_view", { course: "pdf-course", page });
+  }, [info, page]);
 
   const goTo = useCallback(
     (n: number) => {

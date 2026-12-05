@@ -48,7 +48,7 @@ function OverviewContent() {
     try {
       const { users } = await manageApi.exportUsers(scope);
       downloadCsv(`users-${scope === "marketing" ? "agreed-to-messages" : "all"}-${new Date().toISOString().slice(0, 10)}.csv`, [
-        ["Name", "Email", "Phone", "Agreed to tips & offers", "Agreed on (IST)", "Joined (IST)", "Last login (IST)"],
+        ["Name", "Email", "Phone", "Agreed to tips & offers", "Agreed on (IST)", "Joined (IST)", "Last login (IST)", "Came from", "Campaign"],
         ...users.map((u) => [
           u.name,
           u.email,
@@ -57,6 +57,8 @@ function OverviewContent() {
           u.marketingConsentAt ? formatIstDateTime(u.marketingConsentAt) : "",
           formatIstDateTime(u.createdAt),
           u.lastLoginAt ? formatIstDateTime(u.lastLoginAt) : "",
+          u.source ?? "",
+          u.campaign ?? "",
         ]),
       ]);
     } catch (e) {

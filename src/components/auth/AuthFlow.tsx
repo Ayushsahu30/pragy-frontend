@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import CodeInput from "@/components/auth/CodeInput";
 import { ArrowRightIcon } from "@/components/icons";
 import { buttonClass, Eyebrow } from "@/components/ui";
+import { track } from "@/lib/analytics";
 import { ApiError, authApi, googleErrors, safeNext } from "@/lib/auth";
 import { setSignedIn, useSession } from "@/lib/session";
 
@@ -114,6 +115,7 @@ export default function AuthFlow({ mode }: { mode: Mode }) {
       setCode("");
       setResendIn(0);
       setBusy(false);
+      track(user.needsProfile ? "sign_up" : "login", { method: "email" });
       // The effect above moves on once the session updates.
       setSignedIn(user);
     } catch (e) {

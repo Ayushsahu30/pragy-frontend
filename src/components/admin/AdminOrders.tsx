@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
-import { type AdminOrder, type AdminOrderPage, formatIstDateTime, manageApi, productOptions } from "@/lib/admin";
+import {
+  type AdminOrder,
+  type AdminOrderPage,
+  formatIstDateTime,
+  manageApi,
+  productOptions,
+  sourceText,
+} from "@/lib/admin";
 import { formatPaise } from "@/lib/payments";
 
 const statusLabel: Record<AdminOrder["status"], string> = {
@@ -175,6 +182,12 @@ function OrdersContent() {
                   {o.promoCode && (
                     <span className="mt-1 block text-ink-soft">
                       Code {o.promoCode}: −{formatPaise(o.discountPaise)}
+                    </span>
+                  )}
+                  {o.source && (
+                    <span className="mt-1 block text-ink-soft">
+                      From {sourceText(o.source, o.campaign)}
+                      {o.firstSource && o.firstSource !== o.source ? ` (first came from ${o.firstSource})` : ""}
                     </span>
                   )}
                 </td>

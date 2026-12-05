@@ -1,3 +1,5 @@
+import type { Attribution } from "@/lib/attribution";
+
 /**
  * Talks to the backend's login API. Calls go to /api/... on this website,
  * which forwards them to the backend (see next.config.ts), so the login
@@ -70,6 +72,10 @@ export const authApi = {
     call<{ user: PublicUser }>("/auth/profile", { method: "PATCH", body: JSON.stringify(input) }),
 
   logout: () => call<{ ok: true }>("/auth/logout", { method: "POST" }),
+
+  /** Saves which link first brought this person (only once per account). */
+  saveSource: (attribution: Attribution) =>
+    call<{ saved: boolean }>("/auth/source", { method: "POST", body: JSON.stringify(attribution) }),
 
   /** Which login methods are switched on. */
   options: () => call<{ google: boolean }>("/auth/options"),

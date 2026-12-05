@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckCircleIcon } from "@/components/icons";
+import TrackEvent from "@/components/tracking/TrackEvent";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import type { Product } from "@/content/products";
 import { formatINR } from "@/lib/format";
@@ -11,6 +12,7 @@ import { formatINR } from "@/lib/format";
 export default function ProductPage({ product, buyBox }: { product: Product; buyBox?: ReactNode }) {
   return (
     <section aria-labelledby="product-title" className="px-6 pb-20 pt-12 md:pb-26 md:pt-18">
+      <TrackEvent name="view_item" params={{ item_name: product.title }} />
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-x-16 gap-y-10">
         <div className="flex min-w-0 flex-[1.3_1_380px] flex-col items-start gap-6">
           <Eyebrow>{product.eyebrow}</Eyebrow>

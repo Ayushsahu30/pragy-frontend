@@ -39,6 +39,9 @@ export type AdminPtLead = {
   createdAt: string;
   /** From their account, when they applied while logged in. */
   phone: string | null;
+  /** Which link brought them, e.g. "instagram / story" (null = not known). */
+  source: string | null;
+  campaign: string | null;
 };
 
 export type AdminPtLeadPage = { total: number; page: number; pageSize: number; leads: AdminPtLead[] };
@@ -112,6 +115,10 @@ export type AdminOrder = {
   paymentId: string | null;
   /** Only the ₹999 discovery call, or a seat in a cancelled webinar (checked again on the server). */
   refundable: boolean;
+  /** The latest link that brought the buyer, and the first one ever. */
+  source: string | null;
+  campaign: string | null;
+  firstSource: string | null;
 };
 
 export type AdminOrderPage = { total: number; totalPaise: number; page: number; pageSize: number; orders: AdminOrder[] };
@@ -218,7 +225,22 @@ export type SalesReport = {
   count: number;
   byProduct: { slug: string; name: string; count: number; paise: number }[];
   byDay: { date: string; count: number; paise: number }[];
+  /** Paid online orders by the latest link that brought the buyer ("unknown" = no link noted). */
+  bySource: SourceSales[];
+  /** The same, by the first link that ever brought them. */
+  byFirstSource: SourceSales[];
+  leadsBySource: SourceCount[];
+  signupsBySource: SourceCount[];
 };
+
+export type SourceSales = { source: string; count: number; paise: number };
+export type SourceCount = { source: string; count: number };
+
+/** "instagram / story · launch" for tables (campaign optional). */
+export function sourceText(source: string | null, campaign?: string | null): string {
+  if (!source) return "Not known";
+  return campaign ? `${source} · ${campaign}` : source;
+}
 
 export type ExportedUser = {
   name: string | null;
@@ -228,6 +250,8 @@ export type ExportedUser = {
   marketingConsentAt: string | null;
   createdAt: string;
   lastLoginAt: string | null;
+  source: string | null;
+  campaign: string | null;
 };
 
 export type ExportedLead = {
@@ -240,6 +264,8 @@ export type ExportedLead = {
   weightKg: number;
   improve: string[];
   status: LeadStatus;
+  source: string | null;
+  campaign: string | null;
 };
 
 /** The extra admin check: a code emailed to the admin. */

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import ConsentBanner from "@/components/tracking/ConsentBanner";
+import GoogleAnalytics from "@/components/tracking/GoogleAnalytics";
+import Tracking from "@/components/tracking/Tracking";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -48,6 +51,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <ConsentBanner />
+        <Tracking />
+        <GoogleAnalytics />
       </body>
     </html>
   );

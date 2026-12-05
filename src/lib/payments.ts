@@ -1,3 +1,5 @@
+import { track } from "@/lib/analytics";
+import { readAttribution } from "@/lib/attribution";
 import { ApiError, call } from "@/lib/auth";
 
 /** Buying and webinars. The backend decides every price and checks every payment. */
@@ -79,25 +81,25 @@ export const paymentsApi = {
   startWebinarOrder: (webinarId: string, promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", {
       method: "POST",
-      body: JSON.stringify({ product: "webinar", webinarId, promoCode }),
+      body: JSON.stringify({ product: "webinar", webinarId, promoCode , attribution: readAttribution() }),
     }),
 
   startCourseOrder: (promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", {
       method: "POST",
-      body: JSON.stringify({ product: "pdf-course", promoCode }),
+      body: JSON.stringify({ product: "pdf-course", promoCode , attribution: readAttribution() }),
     }),
 
   /** A paid call at the picked time. */
   startCallOrder: (product: "team-call" | "consultation", slotStart: string, promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", {
       method: "POST",
-      body: JSON.stringify({ product, slotStart, promoCode }),
+      body: JSON.stringify({ product, slotStart, promoCode , attribution: readAttribution() }),
     }),
 
   /** A personal coaching plan, e.g. "pt-elite-3m". */
   startPlanOrder: (product: string, promoCode?: string) =>
-    call<CheckoutDetails>("/payments/orders", { method: "POST", body: JSON.stringify({ product, promoCode }) }),
+    call<CheckoutDetails>("/payments/orders", { method: "POST", body: JSON.stringify({ product, promoCode , attribution: readAttribution() }) }),
 
   /** What a promo code would take off. Fails with the reason when it can't be used. */
   checkPromo: async (input: { product: string; webinarId?: string; promoCode: string }): Promise<PromoPreview> => ({
@@ -142,8 +144,12 @@ export async function checkout(
   details: CheckoutDetails,
   brandName: string,
 ): Promise<{ result: "paid"; orderId: string } | { result: "closed" } | { result: "failed"; reason: string }> {
+  const item = { item_name: details.description, price: details.amountPaise / 100, quantity: 1 };
+  const money = { currency: details.currency, value: details.amountPaise / 100 };
+  track("begin_checkout", { ...money, items: [item] });
   const outcome = await openCheckout(details, brandName);
   if (outcome.result !== "paid") return outcome;
+  track("purchase", { ...money, transaction_id: details.orderId, items: [item] });
   await paymentsApi
     .confirm({
       razorpayOrderId: outcome.response.razorpay_order_id,

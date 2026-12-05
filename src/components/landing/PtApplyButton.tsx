@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { ChatIcon, CloseIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { site } from "@/content/site";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
 import { ptApi } from "@/lib/pt";
 import { useSession } from "@/lib/session";
@@ -95,6 +96,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
         weightKg: Number(application.weight),
         improve: application.improve,
       });
+      track("generate_lead", { form: "coaching" });
     } catch (e) {
       // Wrong details: let them fix the form. Anything else (server down, already
       // applied): still continue to WhatsApp, the team gets the message there.
@@ -108,6 +110,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
     setBusy(false);
 
     const url = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(buildMessage(application))}`;
+    track("whatsapp_click", { context: "coaching" });
     if (tab) tab.location.href = url;
     else window.location.href = url;
     form.reset();

@@ -10,6 +10,7 @@ import {
   type LeadStatus,
   leadStatusLabel,
   manageApi,
+  sourceText,
 } from "@/lib/admin";
 
 const statuses = Object.keys(leadStatusLabel) as LeadStatus[];
@@ -61,7 +62,7 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
     try {
       const { leads } = await manageApi.exportLeads();
       downloadCsv(`coaching-applications-${new Date().toISOString().slice(0, 10)}.csv`, [
-        ["Applied (IST)", "Name", "Email", "Phone", "Age", "Height (cm)", "Weight (kg)", "Wants to improve", "Status"],
+        ["Applied (IST)", "Name", "Email", "Phone", "Age", "Height (cm)", "Weight (kg)", "Wants to improve", "Status", "Came from", "Campaign"],
         ...leads.map((l) => [
           formatIstDateTime(l.createdAt),
           l.name,
@@ -72,6 +73,8 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
           l.weightKg,
           l.improve.join(", "),
           leadStatusLabel[l.status],
+          l.source ?? "",
+          l.campaign ?? "",
         ]),
       ]);
     } catch (e) {
@@ -137,7 +140,10 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
             {result?.leads.map((l) => (
               <tr key={l.id} className="border-b border-line align-top last:border-0">
                 <td className={`${adminUi.td} whitespace-nowrap`}>{formatIstDateTime(l.createdAt)}</td>
-                <td className={`${adminUi.td} font-semibold`}>{l.name}</td>
+                <td className={adminUi.td}>
+                  <span className="block font-semibold">{l.name}</span>
+                  {l.source && <span className="block text-ink-soft">From {sourceText(l.source, l.campaign)}</span>}
+                </td>
                 <td className={`${adminUi.td} break-all`}>{l.email}</td>
                 <td className={`${adminUi.td} whitespace-nowrap`}>{l.phone ?? <span className="text-ink-soft">—</span>}</td>
                 <td className={`${adminUi.td} whitespace-nowrap`}>

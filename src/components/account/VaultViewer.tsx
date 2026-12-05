@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { vaultApi, type VaultItemInfo } from "@/lib/account";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
 import { refreshSession, useSession } from "@/lib/session";
 
@@ -40,7 +41,10 @@ export default function VaultViewer() {
 
   useEffect(() => {
     if (session.status !== "signed-in") return;
-    vaultApi.info(id).then(setInfo, fail);
+    vaultApi.info(id).then((i) => {
+      setInfo(i);
+      track("vault_open", { file_kind: i.kind, file_title: i.title });
+    }, fail);
   }, [session.status, id, fail]);
 
   // Save, print, copy, select-all and view-source shortcuts do nothing here.
@@ -220,6 +224,19 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
   const videoRef = useRef<HTMLVideoElement>(null);
   const [spot, setSpot] = useState({ x: 6, y: 8 });
   const [full, setFull] = useState(false);
+  const reported = useRef(new Set<number>());
+
+  // How much of the video is watched (25, 50, 75, 100%), once each.
+  function onProgress(video: HTMLVideoElement) {
+    if (!video.duration) return;
+    const done = (video.currentTime / video.duration) * 100;
+    for (const mark of [25, 50, 75, 100]) {
+      if (done >= mark - 0.5 && !reported.current.has(mark)) {
+        reported.current.add(mark);
+        track("video_progress", { video_title: title, percent: mark });
+      }
+    }
+  }
 
   // Move the email to a new place every 4 seconds.
   useEffect(() => {
@@ -261,6 +278,7 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
           aria-label={title}
           className={`block w-full ${full ? "h-full" : "max-h-[75dvh]"}`}
           onContextMenu={(e) => e.preventDefault()}
+          onTimeUpdate={(e) => onProgress(e.currentTarget)}
         />
         {email && (
           <>

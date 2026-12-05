@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
+import { CookieSettingsButton } from "@/components/tracking/ConsentBanner";
 import { site } from "@/content/site";
 import { orPlaceholder } from "@/lib/format";
 
@@ -35,8 +36,14 @@ export default function PrivacyPage() {
           PIN or CVV.
         </li>
         <li>
-          <strong>Usage data:</strong> pages visited, the device and browser used, and how you reached the website,
-          through analytics and advertising tools.
+          <strong>Usage data:</strong> pages visited, buttons clicked, how far you scroll, how much of a course or
+          video you view, your approximate city and country, and the device and browser used. This comes from Google
+          Analytics and, for our ads, Meta (see “Cookies, analytics and ads” below).
+        </li>
+        <li>
+          <strong>Where you came from:</strong> the link or website that brought you to us (for example an Instagram
+          story, a YouTube video, a Google search or one of our ads). We save this with your account, orders and
+          coaching applications, to see which of our posts and ads work.
         </li>
       </ul>
 
@@ -46,7 +53,8 @@ export default function PrivacyPage() {
         <li>To give you access to what you bought, and to stop accounts being shared</li>
         <li>To schedule calls and contact you about your coaching</li>
         <li>To send receipts, reminders and, if you agreed, marketing messages</li>
-        <li>To understand which pages and ads work, and to improve the website</li>
+        <li>To understand how the website is used, which pages, posts and ads work, and to improve the website</li>
+        <li>To show our ads to people who may be interested, and to measure what our ads bring in</li>
       </ul>
 
       <h2>Who we share it with</h2>
@@ -69,10 +77,36 @@ export default function PrivacyPage() {
         {email}.
       </p>
 
-      <h2>Cookies</h2>
+      <h2 id="cookies">Cookies, analytics and ads</h2>
+      <p>Cookies are small files a website keeps in your browser. We use two kinds:</p>
+      <ul>
+        <li>
+          <strong>Necessary:</strong> they keep you logged in, keep payments safe (Razorpay) and remember your cookie
+          choice. The website does not work without them, so they cannot be switched off.
+        </li>
+        <li>
+          <strong>Analytics and ads:</strong> Google Analytics, to count visits and see how the website is used, and
+          Meta (Facebook and Instagram), to measure our ads and show them to people who may be interested. They see
+          what you do on this website, but we never give them your name, email or phone number in readable form. When
+          we tell Meta about a purchase, your email and phone are first turned into a scrambled code (hashing) that Meta
+          can only match to an account it already knows.
+        </li>
+      </ul>
       <p>
-        We use cookies to keep you logged in and, with your consent, to measure visits and ads. You can block cookies in
-        your browser, but logging in will not work without them.
+        <strong>Visitors in the European Union, the UK, Norway, Iceland, Liechtenstein and Switzerland:</strong>{" "}
+        analytics and ad cookies are only used after you press “Accept” on our cookie banner. If you choose “Only
+        necessary”, Google Analytics may still receive anonymous, cookie-free signals (such as a page being viewed),
+        which cannot be linked to you.
+      </p>
+      <p>
+        <strong>Everyone else:</strong> analytics and ad cookies are on when you visit. You can switch them off at any
+        time in <CookieSettingsButton className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-rust underline" />{" "}
+        (also at the bottom of every page), or by blocking cookies in your browser. Logging in does not work if you
+        block all cookies.
+      </p>
+      <p>
+        Google keeps analytics data for 14 months. You can also use Google’s own opt-out add-on
+        (tools.google.com/dlpage/gaoptout) and your Facebook or Instagram ad settings.
       </p>
 
       <h2>Contact</h2>

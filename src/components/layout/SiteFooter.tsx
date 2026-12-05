@@ -2,6 +2,7 @@ import Link from "next/link";
 import { InstagramIcon, ShieldIcon, YouTubeIcon } from "@/components/icons";
 import { legalLinks, site } from "@/content/site";
 import BrandLogo from "@/components/BrandLogo";
+import { CookieSettingsButton } from "@/components/tracking/ConsentBanner";
 
 export default function SiteFooter() {
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach";
@@ -48,6 +49,11 @@ export default function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton
+                  className={`inline-block cursor-pointer rounded border-0 bg-transparent py-3 font-sans text-[15px] font-medium text-white hover:text-peach ${focus}`}
+                />
+              </li>
             </ul>
           </nav>
         </div>
