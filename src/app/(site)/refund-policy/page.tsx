@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { prices, ptPlans } from "@/content/prices";
 import { site } from "@/content/site";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Refund Policy" };
 
@@ -88,8 +88,8 @@ export default function RefundPolicyPage() {
       <p>The following are not refundable once paid:</p>
       <ul>
         <li>The {formatINR(prices.consultation.amount)} private consultation with Pragy</li>
-        <li>The {formatINR(prices.pdfCourse.amount)} PDF course</li>
-        <li>The {formatINR(prices.videoCourse.amount)} video course and community</li>
+        <li>The PDF course ({formatPrice(prices.pdfCourse)})</li>
+        <li>The video course and community ({formatPrice(prices.videoCourse)}, paid on Skool)</li>
         <li>Personal coaching plans ({ptPlans.map((plan) => plan.name).join(", ")})</li>
       </ul>
 

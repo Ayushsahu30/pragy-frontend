@@ -8,6 +8,7 @@ import { buttonClass } from "@/components/ui";
 import type { Product } from "@/content/products";
 import { site } from "@/content/site";
 import { ApiError } from "@/lib/auth";
+import PriceTag from "@/components/PriceTag";
 import { formatINR } from "@/lib/format";
 import { checkout, courseApi, formatPaise, paymentsApi, type PromoPreview } from "@/lib/payments";
 import { useSession } from "@/lib/session";
@@ -78,7 +79,7 @@ export default function CourseBuyBox({ product }: { product: Product }) {
   return (
     <>
       <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">{product.priceLabel}</span>
-      <span className="font-serif text-[68px] font-medium leading-none">{formatINR(product.price.amount)}</span>
+      <PriceTag price={product.price} />
       <hr className="m-0 border-0 border-t border-line" />
       <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] text-ink-soft">
         {product.priceNotes.map((note) => (

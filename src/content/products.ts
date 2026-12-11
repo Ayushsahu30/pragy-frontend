@@ -1,4 +1,5 @@
-import { prices, type Price } from "@/content/prices";
+import { prices, skoolPriceUsd, type Price } from "@/content/prices";
+import { formatINR } from "@/lib/format";
 import { site } from "@/content/site";
 
 /** Text for each product's sales page. Prices come from prices.ts. */
@@ -79,7 +80,10 @@ export const products = {
     ],
     price: prices.videoCourse,
     priceLabel: "The Complete Experience",
-    priceNotes: ["You join and pay on Skool, where the video course and community are.", "Non-refundable."],
+    priceNotes: [
+      `You join and pay on Skool, where the video course and community are: $${skoolPriceUsd} a month (about ${formatINR(prices.videoCourse.amount)}; your bank converts it).`,
+      "Non-refundable.",
+    ],
     cta: site.skoolUrl
       ? { label: "Join the Community", href: site.skoolUrl, external: true, track: "skool" }
       : { label: "Join the Community", href: buyHref },

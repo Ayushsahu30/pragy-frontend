@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery Policy",
@@ -33,11 +33,11 @@ export default function ShippingPolicyPage() {
           online on the scheduled date.
         </li>
         <li>
-          <strong>PDF course ({formatINR(prices.pdfCourse.amount)}):</strong> available right after payment, to read
+          <strong>PDF course ({formatPrice(prices.pdfCourse)}):</strong> available right after payment, to read
           on this website for 30 days. It is not sent as a file.
         </li>
         <li>
-          <strong>Video course and community ({formatINR(prices.videoCourse.amount)}):</strong> provided on our
+          <strong>Video course and community ({formatPrice(prices.videoCourse)}):</strong> provided on our
           community platform (Skool). You get access there as soon as you join.
         </li>
         <li>

@@ -1,7 +1,7 @@
 import { PlusIcon } from "@/components/icons";
 import { Eyebrow, Section, sectionTitleClass } from "@/components/ui";
 import { prices } from "@/content/prices";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatPrice } from "@/lib/format";
 
 const team = formatINR(prices.teamCall.amount);
 
@@ -31,7 +31,7 @@ const questions = [
     a: "The PDF course comes with 30 days of access.",
   },
   {
-    q: `What is included in the ${formatINR(prices.videoCourse.amount)} course?`,
+    q: `What is included in the video course (${formatPrice(prices.videoCourse)})?`,
     a: "The complete video course, access to the Skool community and additional member resources.",
   },
   {

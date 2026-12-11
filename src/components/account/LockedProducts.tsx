@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/ui";
 import { prices } from "@/content/prices";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatPrice } from "@/lib/format";
 
 type Locked = { slug: string; eyebrow: string; title: string; note: string; href: string; cta: string };
 
@@ -9,7 +9,7 @@ type Locked = { slug: string; eyebrow: string; title: string; note: string; href
 const all: Locked[] = [
   {
     slug: "pdf-course",
-    eyebrow: `PDF course · ${formatINR(prices.pdfCourse.amount)}`,
+    eyebrow: `PDF course · ${formatPrice(prices.pdfCourse)}`,
     title: "The Starter Guide",
     note: "Read it here for 30 days. Unlocks the PDF Member badge and bonus files.",
     href: "/pdf-course",
@@ -25,7 +25,7 @@ const all: Locked[] = [
   },
   {
     slug: "video-course",
-    eyebrow: `Video course · ${formatINR(prices.videoCourse.amount)}`,
+    eyebrow: `Video course · ${formatPrice(prices.videoCourse)}`,
     title: "Video course & community",
     note: "The full video course with the members' community.",
     href: "/video-course",

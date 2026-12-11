@@ -1,8 +1,8 @@
+import PriceTag from "@/components/PriceTag";
 import OutboundButton from "@/components/tracking/OutboundButton";
 import { ButtonLink, Eyebrow, Section, sectionTitleClass } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
-import { formatPrice } from "@/lib/format";
 
 export default function Courses() {
   return (
@@ -26,7 +26,7 @@ export default function Courses() {
               pace · Read inside your private course dashboard · 30-day access.
             </p>
           </div>
-          <span className="font-serif text-[52px] font-medium leading-none">{formatPrice(prices.pdfCourse)}</span>
+          <PriceTag price={prices.pdfCourse} size="text-[52px]" />
           <ButtonLink href="/pdf-course" variant="outline">
             Get the Starter Guide
           </ButtonLink>
@@ -42,7 +42,7 @@ export default function Courses() {
               at your own pace.
             </p>
           </div>
-          <span className="font-serif text-[52px] font-medium leading-none">{formatPrice(prices.videoCourse)}</span>
+          <PriceTag price={prices.videoCourse} size="text-[52px]" noteClass="text-mist" />
           {site.skoolUrl ? (
             <OutboundButton href={site.skoolUrl} target="skool" variant="peach">
               Join the Community

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { CheckCircleIcon } from "@/components/icons";
+import PriceTag from "@/components/PriceTag";
 import OutboundButton from "@/components/tracking/OutboundButton";
 import TrackEvent from "@/components/tracking/TrackEvent";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import type { Product } from "@/content/products";
-import { formatINR } from "@/lib/format";
 
 /**
  * Shared layout for every product sales page. `buyBox` replaces the standard
@@ -45,10 +45,7 @@ export default function ProductPage({ product, buyBox }: { product: Product; buy
           {buyBox ?? (
           <>
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">{product.priceLabel}</span>
-          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-            <span className="font-serif text-[68px] font-medium leading-none">{formatINR(product.price.amount)}</span>
-            {product.price.gst === "extra" && <span className="pb-2 text-lg text-ink-soft">+ GST</span>}
-          </div>
+          <PriceTag price={product.price} />
           {product.price.gst === "included" && <span className="text-sm text-ink-soft">Includes GST.</span>}
           <hr className="m-0 border-0 border-t border-line" />
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] text-ink-soft">

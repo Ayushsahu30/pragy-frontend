@@ -49,7 +49,7 @@ export const site = {
   /** "Last updated" date on the legal pages. Change it whenever their text changes. */
   legalUpdated: "5 December 2026",
 
-  /** Link to the Skool community, for the ₹3,000 video course. */
+  /** Link to the Skool community, for the video course ($29 a month on Skool). */
   skoolUrl: "https://www.skool.com/acenshun-8838/about",
 
   /**
