@@ -141,7 +141,7 @@ export default function AdminSales({ onError }: { onError: (e: unknown) => void 
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         <SourceTable
           caption="Sales by source"
           rows={report ? (touch === "last" ? report.bySource : report.byFirstSource) : null}
@@ -149,6 +149,14 @@ export default function AdminSales({ onError }: { onError: (e: unknown) => void 
         />
         <SourceTable caption="Coaching applications by source" rows={report?.leadsBySource ?? null} />
         <SourceTable caption="New accounts by source" rows={report?.signupsBySource ?? null} />
+        <SourceTable
+          caption={
+            report
+              ? `Skool “Join the Community” clicks: ${report.skoolClicks.total} (${report.skoolClicks.loggedIn} logged in)`
+              : "Skool “Join the Community” clicks"
+          }
+          rows={report?.skoolClicks.bySource ?? null}
+        />
       </div>
     </section>
   );

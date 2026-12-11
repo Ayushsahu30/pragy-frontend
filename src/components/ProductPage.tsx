@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckCircleIcon } from "@/components/icons";
+import OutboundButton from "@/components/tracking/OutboundButton";
 import TrackEvent from "@/components/tracking/TrackEvent";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import type { Product } from "@/content/products";
@@ -55,9 +56,15 @@ export default function ProductPage({ product, buyBox }: { product: Product; buy
               <li key={note}>{note}</li>
             ))}
           </ul>
-          <ButtonLink href={product.cta.href} external={product.cta.external} className="mt-2 self-stretch">
-            {product.cta.label}
-          </ButtonLink>
+          {product.cta.track ? (
+            <OutboundButton href={product.cta.href} target={product.cta.track} className="mt-2 self-stretch">
+              {product.cta.label}
+            </OutboundButton>
+          ) : (
+            <ButtonLink href={product.cta.href} external={product.cta.external} className="mt-2 self-stretch">
+              {product.cta.label}
+            </ButtonLink>
+          )}
           {product.ctaNote && <span className="text-center text-sm text-ink-soft">{product.ctaNote}</span>}
           </>
           )}

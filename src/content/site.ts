@@ -50,7 +50,7 @@ export const site = {
   legalUpdated: "5 December 2026",
 
   /** Link to the Skool community, for the ₹3,000 video course. */
-  skoolUrl: "", // TODO(client)
+  skoolUrl: "https://www.skool.com/acenshun-8838/about",
 
   /**
    * The next scheduled webinar. `null` hides the webinar date everywhere.

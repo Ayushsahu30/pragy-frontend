@@ -13,7 +13,8 @@ export type Product = {
   price: Price;
   priceLabel: string;
   priceNotes: string[];
-  cta: { label: string; href: string; external?: boolean };
+  /** `track`: count clicks on this button (for buttons that leave the website). */
+  cta: { label: string; href: string; external?: boolean; track?: "skool" };
   ctaNote?: string;
 };
 
@@ -78,9 +79,9 @@ export const products = {
     ],
     price: prices.videoCourse,
     priceLabel: "The Complete Experience",
-    priceNotes: ["Course access is unlocked in your private dashboard after successful payment.", "Non-refundable."],
+    priceNotes: ["You join and pay on Skool, where the video course and community are.", "Non-refundable."],
     cta: site.skoolUrl
-      ? { label: "Join the Community", href: site.skoolUrl, external: true }
+      ? { label: "Join the Community", href: site.skoolUrl, external: true, track: "skool" }
       : { label: "Join the Community", href: buyHref },
   },
 

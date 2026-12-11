@@ -1,5 +1,7 @@
+import OutboundButton from "@/components/tracking/OutboundButton";
 import { ButtonLink, Eyebrow, Section, sectionTitleClass } from "@/components/ui";
 import { prices } from "@/content/prices";
+import { site } from "@/content/site";
 import { formatPrice } from "@/lib/format";
 
 export default function Courses() {
@@ -41,9 +43,15 @@ export default function Courses() {
             </p>
           </div>
           <span className="font-serif text-[52px] font-medium leading-none">{formatPrice(prices.videoCourse)}</span>
-          <ButtonLink href="/video-course" variant="peach">
-            Join the Community
-          </ButtonLink>
+          {site.skoolUrl ? (
+            <OutboundButton href={site.skoolUrl} target="skool" variant="peach">
+              Join the Community
+            </OutboundButton>
+          ) : (
+            <ButtonLink href="/video-course" variant="peach">
+              Join the Community
+            </ButtonLink>
+          )}
         </article>
       </div>
     </Section>

@@ -231,6 +231,8 @@ export type SalesReport = {
   byFirstSource: SourceSales[];
   leadsBySource: SourceCount[];
   signupsBySource: SourceCount[];
+  /** Clicks on "Join the Community" (Skool): all, by logged-in people, and by source. */
+  skoolClicks: { total: number; loggedIn: number; bySource: SourceCount[] };
 };
 
 export type SourceSales = { source: string; count: number; paise: number };
