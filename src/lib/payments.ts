@@ -76,7 +76,9 @@ export type CourseInfo = { pageCount: number; lastPage: number; endsAt: string |
 export const paymentsApi = {
   nextWebinar: () => call<{ webinar: NextWebinar | null }>("/webinars/next"),
 
-  myWebinars: () => call<{ webinars: MyWebinar[] }>("/webinars/mine"),
+  /** Seats you bought. `upcoming`: only ones not cancelled and not over yet. */
+  myWebinars: (upcoming = false) =>
+    call<{ webinars: MyWebinar[] }>(`/webinars/mine${upcoming ? "?upcoming=1" : ""}`),
 
   startWebinarOrder: (webinarId: string, promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", {

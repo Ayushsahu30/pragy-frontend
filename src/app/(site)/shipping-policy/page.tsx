@@ -29,7 +29,7 @@ export default function ShippingPolicyPage() {
       <ul>
         <li>
           <strong>Webinar ({formatINR(prices.webinar.amount)}):</strong> your seat is confirmed right after payment.
-          The date, time and joining link are shown in My account and sent by email. The webinar itself takes place
+          The date, time and joining link are sent by email (with reminders the day before and 1 hour before) and shown on the webinar page when you are logged in. The webinar itself takes place
           online on the scheduled date.
         </li>
         <li>

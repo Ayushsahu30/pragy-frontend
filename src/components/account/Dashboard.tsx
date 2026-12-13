@@ -8,7 +8,7 @@ import MyCalls, { BookCalls, callsToBook, useMyCalls } from "@/components/accoun
 import MyCourses from "@/components/account/MyCourses";
 import MyPayments from "@/components/account/MyPayments";
 import MyVault from "@/components/account/MyVault";
-import MyWebinars from "@/components/account/MyWebinars";
+import WebinarSpot from "@/components/account/WebinarSpot";
 import ProfileForm from "@/components/auth/ProfileForm";
 import { buttonClass, Eyebrow } from "@/components/ui";
 import { prices } from "@/content/prices";
@@ -21,7 +21,6 @@ import BrandLogo from "@/components/BrandLogo";
 
 const navItems = [
   { href: "#overview", label: "Overview" },
-  { href: "#webinars", label: "My webinars" },
   { href: "#courses", label: "My courses" },
   { href: "#vault", label: "Members' vault" },
   { href: "#calls", label: "My calls" },
@@ -33,7 +32,7 @@ const sectionTitle = "m-0 font-serif text-[clamp(32px,3.4vw,40px)] font-medium l
 const card = "rounded-3xl border border-line bg-white p-6";
 
 /**
- * "My account": what the user owns, badges, webinars, courses, vault, calls,
+ * "My account": what the user owns, badges, their upcoming webinar (only if any), courses, vault, calls,
  * payments and profile. Calls are added in Phase 7.
  */
 export default function Dashboard() {
@@ -142,10 +141,9 @@ export default function Dashboard() {
               </ul>
             )}
           </div>
-          <dl className="m-0 grid w-full max-w-[440px] grid-cols-3 gap-2.5">
+          <dl className="m-0 grid w-full max-w-[300px] grid-cols-2 gap-2.5">
             {[
               [overview ? String(overview.stats.activeCourses) : "…", "Active courses"],
-              [overview ? String(overview.stats.upcomingWebinars) : "…", "Upcoming webinars"],
               [overview ? String(overview.stats.payments) : "…", "Payments"],
             ].map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse rounded-[20px] border border-line bg-white px-4 py-3.5">
@@ -155,6 +153,8 @@ export default function Dashboard() {
             ))}
           </dl>
         </section>
+
+        <WebinarSpot />
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-ink p-6 text-white">
           <div>
@@ -205,8 +205,6 @@ export default function Dashboard() {
         )}
 
         <BookCalls state={calls} sectionTitle={sectionTitle} />
-
-        <MyWebinars sectionTitle={sectionTitle} />
 
         <MyCourses sectionTitle={sectionTitle} />
 

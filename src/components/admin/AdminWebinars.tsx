@@ -23,7 +23,7 @@ export default function AdminWebinars() {
   return (
     <AdminShell
       title="Webinars"
-      intro="Schedule a webinar and it appears on the webinar page for booking. Times are Indian time (IST). Buyers see the meeting link in My account 15 minutes before the start."
+      intro="Schedule a webinar and it appears on the webinar page for booking. Times are Indian time (IST). Buyers get the meeting link by email (receipt, and reminders 1 day and 1 hour before) and on the webinar page; the Join button appears 15 minutes before the start."
     >
       <WebinarsContent />
     </AdminShell>

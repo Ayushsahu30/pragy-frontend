@@ -1,18 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import PromoCodeField from "@/components/payments/PromoCodeField";
+import WebinarSeat from "@/components/webinar/WebinarSeat";
 import { buttonClass } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
 import { ApiError } from "@/lib/auth";
 import { formatINR } from "@/lib/format";
-import { checkout, formatIST, formatPaise, type NextWebinar, paymentsApi, type PromoPreview } from "@/lib/payments";
+import { checkout, formatIST, formatPaise, type MyWebinar, type NextWebinar, paymentsApi, type PromoPreview } from "@/lib/payments";
 import { useSession } from "@/lib/session";
 
-type Loaded = { webinar: NextWebinar | null; owned: boolean };
+/** `seat`: the person's upcoming seat (in this or another session), if any. */
+type Loaded = { webinar: NextWebinar | null; owned: boolean; seat: MyWebinar | null };
 
 /**
  * The webinar's price box: the next session from the backend, and buying it.
@@ -34,14 +35,17 @@ export default function WebinarBuyBox() {
     let current = true;
     Promise.all([
       paymentsApi.nextWebinar(),
-      signedIn ? paymentsApi.myWebinars().catch(() => ({ webinars: [] })) : Promise.resolve({ webinars: [] }),
+      signedIn
+        ? paymentsApi.myWebinars(true).catch(() => ({ webinars: [] as MyWebinar[] }))
+        : Promise.resolve({ webinars: [] as MyWebinar[] }),
     ]).then(
       ([next, mine]) => {
         if (!current) return;
         const webinar = next.webinar;
-        setLoaded({ webinar, owned: Boolean(webinar && mine.webinars.some((w) => w.id === webinar.id)) });
+        const seat = (webinar && mine.webinars.find((w) => w.id === webinar.id)) || mine.webinars[0] || null;
+        setLoaded({ webinar, owned: Boolean(webinar && mine.webinars.some((w) => w.id === webinar.id)), seat });
       },
-      () => current && setLoaded({ webinar: null, owned: false }),
+      () => current && setLoaded({ webinar: null, owned: false, seat: null }),
     );
     return () => {
       current = false;
@@ -111,10 +115,8 @@ export default function WebinarBuyBox() {
         </p>
       )}
 
-      {loaded?.owned ? (
-        <Link href="/dashboard#webinars" className={buttonClass("dark", "mt-2 self-stretch")}>
-          You have a seat. See it in My account
-        </Link>
+      {loaded?.owned && loaded.seat ? (
+        <WebinarSeat webinar={loaded.seat} className="mt-2 border-ink" />
       ) : webinar ? (
         <>
           {signedIn && (

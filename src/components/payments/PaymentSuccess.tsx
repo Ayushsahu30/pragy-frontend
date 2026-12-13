@@ -84,7 +84,7 @@ export default function PaymentSuccess() {
                 <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">Your webinar</p>
                 <p className="m-0 mt-2 font-serif text-[28px] font-medium leading-[1.15]">{order.webinar.title}</p>
                 <p className="m-0 mt-1 text-[15px] text-ink-soft">{formatIST(order.webinar.startsAt)}</p>
-                <p className="m-0 mt-3 text-sm text-ink-soft">The joining link is in My account.</p>
+                <p className="m-0 mt-3 text-sm text-ink-soft">The joining link is in your email, and on the webinar page. We also email you a reminder the day before and 1 hour before.</p>
               </div>
             )}
             {order.access && (
@@ -144,8 +144,8 @@ export default function PaymentSuccess() {
                 Open the course
               </Link>
             ) : (
-              <Link href="/dashboard#webinars" className={buttonClass("dark")}>
-                Open My account
+              <Link href="/webinar" className={buttonClass("dark")}>
+                See your webinar
               </Link>
             )}
           </>
@@ -159,7 +159,7 @@ export default function PaymentSuccess() {
         ) : gaveUp ? (
           <p role="status" className="m-0 text-[17px] text-ink-soft">
             We are still waiting for the bank to confirm your payment. This page will not update by itself: check{" "}
-            <Link href="/dashboard#webinars" className="font-semibold text-ink underline underline-offset-4">
+            <Link href="/dashboard" className="font-semibold text-ink underline underline-offset-4">
               My account
             </Link>{" "}
             in a few minutes. If it doesn&apos;t appear within an hour, message us on WhatsApp at +{site.whatsappNumber}.
