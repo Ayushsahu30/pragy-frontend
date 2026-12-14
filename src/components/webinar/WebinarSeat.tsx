@@ -50,7 +50,7 @@ export default function WebinarSeat({ webinar, className = "" }: { webinar: MyWe
       </p>
 
       {cancelled ? (
-        <p className="m-0 text-sm text-ink-soft">This webinar was cancelled. Your payment is refunded.</p>
+        <p className="m-0 text-sm text-ink-soft">This webinar was cancelled. Our team will refund your payment; we&apos;ve emailed you about it.</p>
       ) : over ? null : webinar.meetingUrl ? (
         joinable ? (
           <a

@@ -337,7 +337,7 @@ export const manageApi = {
   webinars: () => call<{ webinars: AdminWebinar[] }>("/admin/webinars"),
   createWebinar: (input: WebinarInput) => call<AdminWebinar>("/admin/webinars", json("POST", input)),
   updateWebinar: (id: string, input: Partial<WebinarInput> & { status?: AdminWebinar["status"] }) =>
-    call<AdminWebinar>(`/admin/webinars/${encodeURIComponent(id)}`, json("PATCH", input)),
+    call<AdminWebinar & { buyersEmailed?: number }>(`/admin/webinars/${encodeURIComponent(id)}`, json("PATCH", input)),
   webinarBuyers: (id: string) =>
     call<{ webinar: { id: string; title: string; startsAt: string }; buyers: WebinarBuyer[] }>(
       `/admin/webinars/${encodeURIComponent(id)}/buyers`,

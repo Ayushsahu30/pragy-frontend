@@ -44,12 +44,18 @@ function WebinarsContent() {
   }, [reload, handleError]);
 
   async function cancel(w: AdminWebinar) {
-    const sold = w.seatsSold > 0 ? ` ${w.seatsSold} people bought a seat: refund them in Orders & refunds.` : "";
+    const sold =
+      w.seatsSold > 0
+        ? ` The ${w.seatsSold} ${w.seatsSold === 1 ? "person" : "people"} who bought a seat will get an email that it is cancelled and that they will be refunded. Nobody is refunded automatically: refund each one yourself in Orders & refunds.`
+        : "";
     if (!window.confirm(`Cancel “${w.title}”? It will no longer be sold.${sold}`)) return;
     setError("");
     try {
-      await manageApi.updateWebinar(w.id, { status: "CANCELLED" });
-      setNotice(`“${w.title}” is cancelled.${sold}`);
+      const result = await manageApi.updateWebinar(w.id, { status: "CANCELLED" });
+      const emailed = result.buyersEmailed ?? 0;
+      setNotice(
+        `“${w.title}” is cancelled.${emailed > 0 ? ` Emailing ${emailed} ${emailed === 1 ? "buyer" : "buyers"} now. Next: refund each one in Orders & refunds (filter by Webinar).` : ""}`,
+      );
       setReload((r) => r + 1);
     } catch (e) {
       handleError(e);
