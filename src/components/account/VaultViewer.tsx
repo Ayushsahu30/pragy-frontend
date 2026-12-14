@@ -287,13 +287,13 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
               className="pointer-events-none absolute select-none whitespace-nowrap font-sans text-[clamp(11px,1.6vw,16px)] font-semibold text-white/55 transition-all duration-[1500ms] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
               style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
             >
-              {email}
+              {email} · acenshun.com
             </span>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute bottom-14 right-3 select-none font-sans text-[11px] font-semibold text-white/35 [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
             >
-              {email}
+              © Acenshun · acenshun.com · {email}
             </span>
           </>
         )}
