@@ -49,8 +49,18 @@ export const filesApi = {
     call<{ pageCount: number; sizeBytes: number }>("/admin/course-pdf", json("POST", { key })),
   vault: () =>
     call<{ items: VaultItem[]; products: { slug: string; name: string }[]; directUploads: boolean }>("/admin/vault"),
-  addVault: (body: { key: string; title: string; description?: string; productSlugs: string[] }) =>
-    call<VaultItem>("/admin/vault", json("POST", body)),
+  /** `notify`: also email the people who can see the new file. */
+  addVault: (body: { key: string; title: string; description?: string; productSlugs: string[]; notify?: boolean }) =>
+    call<VaultItem & { emailed: number }>("/admin/vault", json("POST", body)),
+  /** How many people can see a vault file right now. */
+  vaultRecipients: (id: string) => call<{ count: number }>(`/admin/vault/${encodeURIComponent(id)}/recipients`),
+  /** Emails them "new for you" (in the background). */
+  notifyVault: (id: string) =>
+    call<{ emailed: number }>(`/admin/vault/${encodeURIComponent(id)}/notify`, json("POST")),
+  /** How many people have the PDF course right now. */
+  courseRecipients: () => call<{ count: number }>("/admin/course-pdf/recipients"),
+  /** Emails them "your PDF course is updated" (in the background). */
+  notifyCourse: () => call<{ emailed: number }>("/admin/course-pdf/notify", json("POST")),
   updateVault: (id: string, body: Partial<Pick<VaultItem, "title" | "description" | "productSlugs" | "visible" | "sortOrder">>) =>
     call<VaultItem>(`/admin/vault/${encodeURIComponent(id)}`, json("PATCH", body)),
   deleteVault: (id: string) => call<{ id: string }>(`/admin/vault/${encodeURIComponent(id)}`, json("DELETE")),

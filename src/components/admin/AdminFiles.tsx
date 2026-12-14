@@ -76,6 +76,8 @@ function Progress({ share }: { share: number }) {
 }
 
 /** The course PDF: what is live, and uploading a new one. */
+const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+
 function CoursePdf() {
   const [info, setInfo] = useState<CoursePdfInfo | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -99,14 +101,39 @@ function CoursePdf() {
       const key = await uploadFile("course-pdf", file, setProgress);
       setProgress(null);
       const done = await filesApi.setCoursePdf(key);
-      setNotice(`The course is now live: ${pagesLabel(done.pageCount)}, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`);
+      const live = `The course is now live: ${pagesLabel(done.pageCount)}, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`;
+      setNotice(live);
       setFile(null);
       setReload((n) => n + 1);
+      // A choice, not automatic: fixing a typo shouldn't email everyone.
+      const { count } = await filesApi.courseRecipients();
+      if (count > 0 && window.confirm(`${live}\n\nEmail the ${people(count)} with active PDF course access that the course is updated?`)) {
+        const sent = await filesApi.notifyCourse();
+        setNotice(`${live} Emailing ${people(sent.emailed)} now.`);
+      }
     } catch (err) {
       setError(err instanceof Error && !("code" in err) ? err.message : adminErrorMessage(err));
     }
     setProgress(null);
     setBusy(false);
+  }
+
+  /** "Your PDF course is updated", to everyone with active access, after asking. */
+  async function emailBuyers() {
+    setError("");
+    setNotice("");
+    try {
+      const { count } = await filesApi.courseRecipients();
+      if (count === 0) {
+        setNotice("Nobody has active PDF course access right now, so there is nobody to email.");
+        return;
+      }
+      if (!window.confirm(`Email the ${people(count)} with active PDF course access that the course is updated?`)) return;
+      const sent = await filesApi.notifyCourse();
+      setNotice(`Emailing ${people(sent.emailed)} now.`);
+    } catch (err) {
+      setError(adminErrorMessage(err));
+    }
   }
 
   return (
@@ -138,6 +165,11 @@ function CoursePdf() {
           <button type="submit" disabled={!file || busy || !info?.directUploads} className={adminUi.smallButton("dark")}>
             {busy ? "Uploading…" : info?.uploaded ? "Replace the course" : "Upload the course"}
           </button>
+          {info?.uploaded && (
+            <button type="button" onClick={emailBuyers} disabled={busy} className={`${adminUi.smallButton()} bg-white`}>
+              Email course buyers…
+            </button>
+          )}
         </form>
         {progress !== null && <Progress share={progress} />}
         {busy && progress === null && <p className="m-0 text-sm text-ink-soft">Checking the PDF…</p>}
@@ -158,6 +190,7 @@ function Vault() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [products, setProducts] = useState<string[]>([]);
+  const [notify, setNotify] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const handleError = useCallback((e: unknown) => setError(adminErrorMessage(e)), []);
@@ -178,8 +211,16 @@ function Vault() {
     try {
       const key = await uploadFile("vault", file, setProgress);
       setProgress(null);
-      await filesApi.addVault({ key, title: title.trim(), description: description.trim() || undefined, productSlugs: products });
-      setNotice(`“${title.trim()}” is in the vault.`);
+      const added = await filesApi.addVault({
+        key,
+        title: title.trim(),
+        description: description.trim() || undefined,
+        productSlugs: products,
+        notify,
+      });
+      setNotice(
+        `“${title.trim()}” is in the vault.${notify ? (added.emailed > 0 ? ` Emailing ${people(added.emailed)} now.` : " Nobody can see it right now, so no emails were sent.") : ""}`,
+      );
       setFile(null);
       setTitle("");
       setDescription("");
@@ -192,6 +233,24 @@ function Vault() {
     }
     setProgress(null);
     setBusy(false);
+  }
+
+  /** "New for you", to everyone who can see the file, after asking. */
+  async function emailBuyers(item: VaultItem) {
+    setError("");
+    setNotice("");
+    try {
+      const { count } = await filesApi.vaultRecipients(item.id);
+      if (count === 0) {
+        setNotice(`Nobody can see “${item.title}” right now, so there is nobody to email.`);
+        return;
+      }
+      if (!window.confirm(`Email the ${people(count)} who can see “${item.title}” that it's new for them?`)) return;
+      const sent = await filesApi.notifyVault(item.id);
+      setNotice(`Emailing ${people(sent.emailed)} about “${item.title}” now.`);
+    } catch (e) {
+      handleError(e);
+    }
   }
 
   async function toggle(item: VaultItem) {
@@ -257,6 +316,11 @@ function Vault() {
                 </td>
                 <td className={`${adminUi.td} text-right`}>
                   <div className="flex flex-wrap justify-end gap-2">
+                    {item.visible && item.kind && (
+                      <button type="button" onClick={() => emailBuyers(item)} className={`${adminUi.smallButton()} bg-white`}>
+                        Email buyers…
+                      </button>
+                    )}
                     <button type="button" onClick={() => toggle(item)} className={`${adminUi.smallButton()} bg-white`}>
                       {item.visible ? "Hide" : "Show"}
                     </button>
@@ -329,6 +393,16 @@ function Vault() {
               })}
           </div>
         </fieldset>
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="mt-0.5 accent-ink" />
+          <span>
+            <strong className="font-semibold">Email the people who can see this file</strong>
+            <span className="block text-ink-soft">
+              &ldquo;New for you in the members&apos; vault&rdquo;, with a button to open it. Only people with active access to the
+              groups above.
+            </span>
+          </span>
+        </label>
         {progress !== null && <Progress share={progress} />}
         {error && <p role="alert" className={adminUi.error}>{error}</p>}
         {notice && <p role="status" className={adminUi.success}>{notice}</p>}

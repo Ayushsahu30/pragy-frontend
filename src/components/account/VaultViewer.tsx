@@ -219,15 +219,25 @@ function Picture({ id, onError }: { id: string; onError: (e: unknown) => void })
  * button, and the member's email moving over the picture every few seconds
  * (also in full screen, which shows the whole frame, not the bare video).
  */
+/** Playback speeds, in the order the speed button cycles through them. */
+const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+
 function ProtectedVideo({ src, email, title }: { src: string; email: string; title: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [spot, setSpot] = useState({ x: 6, y: 8 });
-  const [full, setFull] = useState(false);
+  /** "screen": real full screen. "fill": fills the window (iPhone has no full screen for pages). */
+  const [full, setFull] = useState<"no" | "screen" | "fill">("no");
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const reported = useRef(new Set<number>());
 
   // How much of the video is watched (25, 50, 75, 100%), once each.
   function onProgress(video: HTMLVideoElement) {
+    setTime(video.currentTime);
     if (!video.duration) return;
     const done = (video.currentTime / video.duration) * 100;
     for (const mark of [25, 50, 75, 100]) {
@@ -240,70 +250,183 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
 
   // Move the email to a new place every 4 seconds.
   useEffect(() => {
-    const timer = setInterval(() => setSpot({ x: 4 + Math.random() * 56, y: 6 + Math.random() * 74 }), 4000);
+    // Moved by its own size too (see the style), so it never runs off the edge.
+    const timer = setInterval(() => setSpot({ x: 3 + Math.random() * 94, y: 4 + Math.random() * 76 }), 4000);
     return () => clearInterval(timer);
   }, []);
 
-  // If the browser makes the bare video full screen (e.g. double-click),
-  // switch to the frame instead, so the email stays on top.
+  // The video may know its length before this page is ready to listen; read it once.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const video = videoRef.current;
+      if (video?.duration) setDuration(video.duration);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // Keep the button in step when full screen is left with Esc or the back gesture.
   useEffect(() => {
     function onChange() {
-      const shown = document.fullscreenElement;
-      setFull(shown === frameRef.current);
-      if (shown && shown === videoRef.current) {
-        void document.exitFullscreen().then(() => frameRef.current?.requestFullscreen());
-      }
+      setFull(document.fullscreenElement === frameRef.current ? "screen" : (f) => (f === "screen" ? "no" : f));
     }
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  function toggleFull() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void frameRef.current?.requestFullscreen();
+  function togglePlay() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play();
+    else video.pause();
   }
+
+  // Full screen always shows the frame (video + email + brand), never the bare video.
+  function toggleFull() {
+    if (full === "screen") return void document.exitFullscreen();
+    if (full === "fill") return setFull("no");
+    const frame = frameRef.current;
+    if (frame && document.fullscreenEnabled && frame.requestFullscreen) {
+      frame.requestFullscreen().catch(() => setFull("fill"));
+    } else {
+      setFull("fill");
+    }
+  }
+
+  function onKey(e: React.KeyboardEvent) {
+    if (e.key === " " || e.key === "k") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "f") {
+      toggleFull();
+    } else if (e.key === "Escape" && full === "fill") {
+      setFull("no");
+    }
+  }
+
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const controlButton =
+    "inline-flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-peach";
 
   return (
     <div className="flex w-full max-w-[1000px] flex-col gap-3">
-      <div ref={frameRef} className="relative overflow-hidden rounded-lg bg-black">
+      <div
+        ref={frameRef}
+        tabIndex={0}
+        onKeyDown={onKey}
+        aria-label={`${title}: video player`}
+        className={`group overflow-hidden bg-black focus-visible:outline-2 focus-visible:outline-rust ${
+          full === "fill" ? "fixed inset-0 z-50" : "relative rounded-lg"
+        } ${full !== "no" ? "flex items-center" : ""}`}
+      >
         <video
           ref={videoRef}
           src={src}
-          controls
           playsInline
           preload="metadata"
-          controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
           disablePictureInPicture
           disableRemotePlayback
           aria-label={title}
-          className={`block w-full ${full ? "h-full" : "max-h-[75dvh]"}`}
+          className={`block w-full cursor-pointer ${full !== "no" ? "h-full max-h-full" : "max-h-[75dvh]"}`}
+          onClick={togglePlay}
+          onDoubleClick={toggleFull}
           onContextMenu={(e) => e.preventDefault()}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+          onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
           onTimeUpdate={(e) => onProgress(e.currentTarget)}
+          onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+          onRateChange={(e) => setSpeed(e.currentTarget.playbackRate)}
         />
         {email && (
           <>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute select-none whitespace-nowrap font-sans text-[clamp(11px,1.6vw,16px)] font-semibold text-white/55 transition-all duration-[1500ms] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
-              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+              style={{ left: `${spot.x}%`, top: `${spot.y}%`, transform: `translate(-${spot.x}%, -${spot.y}%)` }}
             >
               {email} · acenshun.com
             </span>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-14 right-3 select-none font-sans text-[11px] font-semibold text-white/35 [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
+              className="pointer-events-none absolute bottom-16 right-3 select-none font-sans text-[11px] font-semibold text-white/45 [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
             >
               © Acenshun · acenshun.com · {email}
             </span>
           </>
         )}
-        <button
-          type="button"
-          onClick={toggleFull}
-          className="absolute right-3 top-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-0 bg-black/55 px-4 font-sans text-sm font-semibold text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-peach"
-        >
-          {full ? "Exit full screen" : "Full screen"}
-        </button>
+
+        {/* Our own controls: no download, picture-in-picture or bare-video full screen. */}
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-2 pb-2 pt-8 sm:gap-2.5 sm:px-3">
+          <button type="button" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} className={controlButton}>
+            {playing ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" />
+              </svg>
+            )}
+          </button>
+          <span className="flex-none font-sans text-[13px] font-semibold tabular-nums text-white">
+            {clock(time)} / {clock(duration)}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step="any"
+            value={Math.min(time, duration || 0)}
+            onChange={(e) => {
+              const video = videoRef.current;
+              if (video) video.currentTime = Number(e.target.value);
+            }}
+            aria-label="Seek"
+            className="mx-1 h-1.5 min-w-0 flex-1 cursor-pointer accent-peach"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const video = videoRef.current;
+              if (!video) return;
+              const next = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length];
+              video.playbackRate = next;
+            }}
+            aria-label={`Playback speed ${speed}×, change`}
+            className="inline-flex h-10 min-w-10 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 font-sans text-[13px] font-semibold tabular-nums text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-peach"
+          >
+            {speed}×
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const video = videoRef.current;
+              if (video) video.muted = !video.muted;
+            }}
+            aria-label={muted ? "Unmute" : "Mute"}
+            className={controlButton}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" />
+              {muted ? (
+                <path d="m16 9 5 6m0-6-5 6" />
+              ) : (
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+              )}
+            </svg>
+          </button>
+          <button type="button" onClick={toggleFull} aria-label={full === "no" ? "Full screen" : "Exit full screen"} className={controlButton}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {full === "no" ? (
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              ) : (
+                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
       <p className="m-0 text-center text-xs text-ink-soft">
         For members only. Your email is shown on the video; please don&apos;t share or record it.

@@ -33,7 +33,13 @@ function describe(e: AuditEntry): string {
     case "webinar.update":
       return `Edited a webinar (${Array.isArray(d.changed) ? d.changed.join(", ") : ""})`;
     case "webinar.cancel":
-      return "Cancelled a webinar";
+      return typeof d.buyersEmailed === "number" && d.buyersEmailed > 0
+        ? `Cancelled a webinar and emailed ${d.buyersEmailed} buyer(s)`
+        : "Cancelled a webinar";
+    case "vault.notify":
+      return `Emailed ${d.emailed} buyer(s) about the vault file “${d.title}”`;
+    case "course.notify":
+      return `Emailed ${d.emailed} buyer(s) that the PDF course is updated`;
     case "lead.status":
       return `Marked the coaching application from ${d.email} as “${leadStatusLabel[d.to as LeadStatus] ?? d.to}”`;
     case "export.users":
