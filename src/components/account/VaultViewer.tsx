@@ -219,8 +219,8 @@ function Picture({ id, onError }: { id: string; onError: (e: unknown) => void })
  * button, and the member's email moving over the picture every few seconds
  * (also in full screen, which shows the whole frame, not the bare video).
  */
-/** Playback speeds, in the order the speed button cycles through them. */
-const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+/** Playback speeds offered in the speed menu. */
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 function ProtectedVideo({ src, email, title }: { src: string; email: string; title: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -233,6 +233,8 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [speedMenu, setSpeedMenu] = useState(false);
+  const speedRef = useRef<HTMLDivElement>(null);
   const reported = useRef(new Set<number>());
 
   // How much of the video is watched (25, 50, 75, 100%), once each.
@@ -272,6 +274,22 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  // Close the speed menu on a click outside it.
+  useEffect(() => {
+    if (!speedMenu) return;
+    function onDown(e: PointerEvent) {
+      if (!speedRef.current?.contains(e.target as Node)) setSpeedMenu(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [speedMenu]);
+
+  function chooseSpeed(rate: number) {
+    const video = videoRef.current;
+    if (video) video.playbackRate = rate;
+    setSpeedMenu(false);
+  }
 
   function togglePlay() {
     const video = videoRef.current;
@@ -386,19 +404,50 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
             aria-label="Seek"
             className="mx-1 h-1.5 min-w-0 flex-1 cursor-pointer accent-peach"
           />
-          <button
-            type="button"
-            onClick={() => {
-              const video = videoRef.current;
-              if (!video) return;
-              const next = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length];
-              video.playbackRate = next;
-            }}
-            aria-label={`Playback speed ${speed}×, change`}
-            className="inline-flex h-10 min-w-10 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 font-sans text-[13px] font-semibold tabular-nums text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-peach"
-          >
-            {speed}×
-          </button>
+          <div ref={speedRef} className="relative flex-none">
+            <button
+              type="button"
+              onClick={() => setSpeedMenu((o) => !o)}
+              aria-label={`Playback speed: ${speed === 1 ? "normal" : `${speed}×`}`}
+              aria-haspopup="menu"
+              aria-expanded={speedMenu}
+              className="inline-flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-2 font-sans text-[13px] font-semibold tabular-nums text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-peach"
+            >
+              {speed}×
+            </button>
+            {speedMenu && (
+              <div
+                role="menu"
+                aria-label="Playback speed"
+                className="absolute bottom-full right-0 z-10 mb-2 flex min-w-[132px] flex-col overflow-hidden rounded-2xl bg-black/90 py-1.5 shadow-lg"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.stopPropagation();
+                    setSpeedMenu(false);
+                  }
+                }}
+              >
+                <span className="px-4 pb-1 pt-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+                  Speed
+                </span>
+                {SPEEDS.map((rate) => (
+                  <button
+                    key={rate}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={rate === speed}
+                    onClick={() => chooseSpeed(rate)}
+                    className={`flex cursor-pointer items-center justify-between gap-4 border-0 px-4 py-2 text-left font-sans text-sm tabular-nums hover:bg-white/15 focus-visible:bg-white/15 focus-visible:outline-none ${
+                      rate === speed ? "bg-white/10 font-semibold text-peach" : "bg-transparent text-white"
+                    }`}
+                  >
+                    {rate === 1 ? "Normal" : `${rate}×`}
+                    {rate === speed && <span aria-hidden="true">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => {
