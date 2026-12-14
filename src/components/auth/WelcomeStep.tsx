@@ -26,7 +26,7 @@ export default function WelcomeStep() {
       <div className="flex flex-col gap-2">
         <Eyebrow>One last step</Eyebrow>
         <h1 className="m-0 font-serif text-[clamp(40px,5vw,52px)] font-medium leading-[1.02]">Tell us about you.</h1>
-        <p className="m-0 text-ink-soft">This helps my team reach you about your courses, calls and coaching.</p>
+        <p className="m-0 text-ink-soft">This helps our team reach you about your courses, calls and coaching.</p>
       </div>
       <ProfileForm user={session.user} submitLabel="Continue" onSaved={() => router.replace(next)} />
     </div>

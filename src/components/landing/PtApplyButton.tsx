@@ -224,7 +224,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
               Hi, I am [Name], age [Age], height [Height] cm, weight [Weight] kg. My email is [Email]. I want to
               improve: [Your choices]. I would like to apply for personal coaching.
             </p>
-            <span className="text-[13px] text-ink-soft">Your details are shared with my team so they can contact you.</span>
+            <span className="text-[13px] text-ink-soft">Your details are shared with our team so they can contact you.</span>
           </div>
         </div>
       </dialog>

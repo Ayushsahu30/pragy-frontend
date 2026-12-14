@@ -104,7 +104,7 @@ export default function ProfileForm({
         <span id={`${id}-phone-hint`} className="text-[13px] text-ink-soft">
           {country === OTHER_COUNTRY
             ? "Type your full number starting with + and your country code."
-            : "So my team can reach you about your calls and coaching."}
+            : "So our team can reach you about your calls and coaching."}
         </span>
       </div>
 
@@ -132,7 +132,13 @@ export default function ProfileForm({
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 h-4.5 w-4.5 flex-none accent-ink"
         />
-        <span>Send me tips, offers and updates by email, SMS or WhatsApp. You can stop anytime.</span>
+        <span className="flex flex-col gap-0.5">
+          <span className="font-semibold">Yes, send me free looksmaxing tips and early access to new offers.</span>
+          <span className="text-[13px] text-ink-soft">
+            By email, WhatsApp or SMS. Unsubscribe anytime. Receipts, reminders and updates about what you buy come
+            either way.
+          </span>
+        </span>
       </label>
 
       {error && (
