@@ -70,8 +70,27 @@ export type OrderSummary = {
   paidAt: string | null;
 };
 
-/** The PDF course for a user with access. */
-export type CourseInfo = { pageCount: number; lastPage: number; endsAt: string | null };
+/** One PDF lesson, with where this person is in it. */
+export type CourseLesson = {
+  id: string;
+  title: string;
+  description: string | null;
+  pageCount: number;
+  lastPage: number;
+  completed: boolean;
+};
+
+export type CourseModule = { id: string; title: string; description: string; lessons: CourseLesson[] };
+
+/** The PDF course for a user with access. No modules yet = "being prepared". */
+export type CourseInfo = {
+  title: string;
+  endsAt: string | null;
+  progress: { done: number; total: number };
+  /** The lesson to open first (last read, else the first lesson). */
+  resumeLessonId: string | null;
+  modules: CourseModule[];
+};
 
 export const paymentsApi = {
   nextWebinar: () => call<{ webinar: NextWebinar | null }>("/webinars/next"),
@@ -125,12 +144,26 @@ export const courseApi = {
   /** Fails with ApiError code NO_ACCESS when the user has no active access. */
   info: () => call<CourseInfo>("/courses/pdf"),
 
-  saveProgress: (page: number) =>
-    call<{ ok: true }>("/courses/pdf/progress", { method: "PUT", body: JSON.stringify({ page }) }),
+  /** Remembers the page; reaching the last page finishes the lesson. */
+  saveProgress: (lessonId: string, page: number) =>
+    call<{ completed: boolean }>(`/courses/pdf/lessons/${encodeURIComponent(lessonId)}/progress`, {
+      method: "PUT",
+      body: JSON.stringify({ page }),
+    }),
 
-  /** One watermarked page as an image. */
-  async page(page: number): Promise<Blob> {
-    const res = await fetch(`/api/courses/pdf/pages/${page}`, { credentials: "same-origin", cache: "no-store" });
+  /** "Mark as done", or undo it. */
+  setDone: (lessonId: string, done: boolean) =>
+    call<{ completed: boolean }>(`/courses/pdf/lessons/${encodeURIComponent(lessonId)}/done`, {
+      method: "PUT",
+      body: JSON.stringify({ done }),
+    }),
+
+  /** One watermarked page of a lesson, as an image. */
+  async page(lessonId: string, page: number): Promise<Blob> {
+    const res = await fetch(`/api/courses/pdf/lessons/${encodeURIComponent(lessonId)}/pages/${page}`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
     if (res.ok) return res.blob();
     const body = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
     throw new ApiError(body?.code ?? `HTTP_${res.status}`, body?.message ?? "This page could not be loaded.", res.status);

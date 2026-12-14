@@ -5,7 +5,6 @@ import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/Admin
 import { formatIstDateTime } from "@/lib/admin";
 import {
   type BackupStatus,
-  type CoursePdfInfo,
   filesApi,
   formatBytes,
   uploadFile,
@@ -28,6 +27,9 @@ const buyerGroups: { label: string; match: (slug: string) => boolean }[] = [
   { label: "Personal coaching: Diamond", match: (s) => s.startsWith("pt-diamond-") },
 ];
 
+/** "1 person", "34 people". */
+export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+
 /** The buyer groups a vault file is shown to, in words. */
 function groupNames(slugs: string[]): string {
   return buyerGroups
@@ -36,18 +38,14 @@ function groupNames(slugs: string[]): string {
     .join(", ");
 }
 
-/** "1 page", "6 pages". */
-const pagesLabel = (n: number) => `${n} ${n === 1 ? "page" : "pages"}`;
-
-/** Admin: the PDF course file, the members' vault and the database backups. */
+/** Admin: the members' vault and the database backups (the PDF course has its own page). */
 export default function AdminFiles() {
   return (
     <AdminShell
       title="Files & backups"
-      intro="Upload the PDF course and members' vault files to private storage, and check the nightly database backups."
+      intro="Members' vault files and the nightly database backups. The PDF course has its own page: PDF course."
     >
       <div className="flex flex-col gap-10">
-        <CoursePdf />
         <Vault />
         <Backups />
       </div>
@@ -64,7 +62,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Progress({ share }: { share: number }) {
+export function Progress({ share }: { share: number }) {
   return (
     <div className="flex items-center gap-3">
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
@@ -72,111 +70,6 @@ function Progress({ share }: { share: number }) {
       </div>
       <span className="w-12 text-right text-sm tabular-nums">{Math.round(share * 100)}%</span>
     </div>
-  );
-}
-
-/** The course PDF: what is live, and uploading a new one. */
-const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
-
-function CoursePdf() {
-  const [info, setInfo] = useState<CoursePdfInfo | null>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    filesApi.coursePdf().then(setInfo, (e) => setError(adminErrorMessage(e)));
-  }, [reload]);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!file) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const key = await uploadFile("course-pdf", file, setProgress);
-      setProgress(null);
-      const done = await filesApi.setCoursePdf(key);
-      const live = `The course is now live: ${pagesLabel(done.pageCount)}, ${formatBytes(done.sizeBytes)}. Buyers see it straight away.`;
-      setNotice(live);
-      setFile(null);
-      setReload((n) => n + 1);
-      // A choice, not automatic: fixing a typo shouldn't email everyone.
-      const { count } = await filesApi.courseRecipients();
-      if (count > 0 && window.confirm(`${live}\n\nEmail the ${people(count)} with active PDF course access that the course is updated?`)) {
-        const sent = await filesApi.notifyCourse();
-        setNotice(`${live} Emailing ${people(sent.emailed)} now.`);
-      }
-    } catch (err) {
-      setError(err instanceof Error && !("code" in err) ? err.message : adminErrorMessage(err));
-    }
-    setProgress(null);
-    setBusy(false);
-  }
-
-  /** "Your PDF course is updated", to everyone with active access, after asking. */
-  async function emailBuyers() {
-    setError("");
-    setNotice("");
-    try {
-      const { count } = await filesApi.courseRecipients();
-      if (count === 0) {
-        setNotice("Nobody has active PDF course access right now, so there is nobody to email.");
-        return;
-      }
-      if (!window.confirm(`Email the ${people(count)} with active PDF course access that the course is updated?`)) return;
-      const sent = await filesApi.notifyCourse();
-      setNotice(`Emailing ${people(sent.emailed)} now.`);
-    } catch (err) {
-      setError(adminErrorMessage(err));
-    }
-  }
-
-  return (
-    <Section title="PDF course">
-      <div className={`${adminUi.card} flex flex-col gap-4`}>
-        <p className="m-0 text-[15px]">
-          {!info
-            ? "Loading…"
-            : info.uploaded
-              ? `Live now: ${info.pageCount ? pagesLabel(info.pageCount) : "? pages"}, ${formatBytes(info.sizeBytes)}. Uploading a new file replaces it for everyone.`
-              : "No course file yet: buyers see “being prepared”. Upload the PDF to put it live."}
-        </p>
-        {info && !info.directUploads && (
-          <p className={adminUi.error}>Uploads are off: the backend is not connected to Cloudflare R2.</p>
-        )}
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
-            <label htmlFor="course-file" className={adminUi.label}>
-              PDF file <span className="font-normal text-ink-soft">(up to 5 GB)</span>
-            </label>
-            <input
-              id="course-file"
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className={`${adminUi.input} h-auto py-2.5`}
-            />
-          </div>
-          <button type="submit" disabled={!file || busy || !info?.directUploads} className={adminUi.smallButton("dark")}>
-            {busy ? "Uploading…" : info?.uploaded ? "Replace the course" : "Upload the course"}
-          </button>
-          {info?.uploaded && (
-            <button type="button" onClick={emailBuyers} disabled={busy} className={`${adminUi.smallButton()} bg-white`}>
-              Email course buyers…
-            </button>
-          )}
-        </form>
-        {progress !== null && <Progress share={progress} />}
-        {busy && progress === null && <p className="m-0 text-sm text-ink-soft">Checking the PDF…</p>}
-        {error && <p role="alert" className={adminUi.error}>{error}</p>}
-        {notice && <p role="status" className={adminUi.success}>{notice}</p>}
-      </div>
-    </Section>
   );
 }
 

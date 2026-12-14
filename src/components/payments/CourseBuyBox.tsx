@@ -40,11 +40,10 @@ export default function CourseBuyBox({ product }: { product: Product }) {
       (info) => {
         if (!current) return;
         setEndsAt(info.endsAt);
-        setChecked("owned");
+        setChecked(info.progress.total === 0 ? "preparing" : "owned");
       },
-      (e: unknown) => {
-        if (!current) return;
-        setChecked(e instanceof ApiError && e.code === "COURSE_NOT_READY" ? "preparing" : "buy");
+      () => {
+        if (current) setChecked("buy");
       },
     );
     return () => {

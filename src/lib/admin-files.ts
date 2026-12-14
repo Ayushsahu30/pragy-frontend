@@ -1,14 +1,6 @@
 import { call } from "@/lib/auth";
 
-/** Admin: course PDF, members' vault files and database backups. */
-
-export type CoursePdfInfo = {
-  uploaded: boolean;
-  sizeBytes: number | null;
-  pageCount: number | null;
-  where: string;
-  directUploads: boolean;
-};
+/** Admin: members' vault files, database backups, and upload links (vault and PDF course lessons). */
 
 export type VaultItem = {
   id: string;
@@ -44,9 +36,6 @@ const json = (method: string, body?: unknown): RequestInit => ({
 });
 
 export const filesApi = {
-  coursePdf: () => call<CoursePdfInfo>("/admin/course-pdf"),
-  setCoursePdf: (key: string) =>
-    call<{ pageCount: number; sizeBytes: number }>("/admin/course-pdf", json("POST", { key })),
   vault: () =>
     call<{ items: VaultItem[]; products: { slug: string; name: string }[]; directUploads: boolean }>("/admin/vault"),
   /** `notify`: also email the people who can see the new file. */

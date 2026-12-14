@@ -38,6 +38,22 @@ function describe(e: AuditEntry): string {
         : "Cancelled a webinar";
     case "vault.notify":
       return `Emailed ${d.emailed} buyer(s) about the vault file “${d.title}”`;
+    case "course.title":
+      return `Renamed the PDF course to “${d.title}”`;
+    case "course.module-add":
+      return `Added the course module “${d.title}”`;
+    case "course.module-update":
+      return `Edited the course module “${d.title}”`;
+    case "course.module-delete":
+      return `Deleted the course module “${d.title}”`;
+    case "course.lesson-add":
+      return `Added the lesson “${d.title}” (${d.pageCount} pages)`;
+    case "course.lesson-update":
+      return `Edited the lesson “${d.title}”`;
+    case "course.lesson-replace":
+      return `Replaced the PDF of the lesson “${d.title}”`;
+    case "course.lesson-delete":
+      return `Deleted the lesson “${d.title}”`;
     case "course.notify":
       return `Emailed ${d.emailed} buyer(s) that the PDF course is updated`;
     case "lead.status":

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { products } from "@/content/products";
-import { ApiError } from "@/lib/auth";
 import { courseApi, type CourseInfo } from "@/lib/payments";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -17,9 +16,8 @@ export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
 
   useEffect(() => {
     courseApi.info().then(
-      (info) => setState({ kind: "active", info }),
-      (e: unknown) =>
-        setState(e instanceof ApiError && e.code === "COURSE_NOT_READY" ? { kind: "preparing" } : { kind: "none" }),
+      (info) => setState(info.progress.total === 0 ? { kind: "preparing" } : { kind: "active", info }),
+      () => setState({ kind: "none" }),
     );
   }, []);
 
@@ -45,7 +43,9 @@ export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">PDF course</p>
-                <h3 className="m-0 mt-0.5 font-serif text-[28px] font-medium leading-[1.15]">{products.pdfCourse.priceLabel}</h3>
+                <h3 className="m-0 mt-0.5 font-serif text-[28px] font-medium leading-[1.15]">
+                  {state.kind === "active" ? state.info.title : products.pdfCourse.priceLabel}
+                </h3>
               </div>
               <span className="flex-none rounded-full bg-peach px-3 py-1 text-xs font-semibold">Active</span>
             </div>
@@ -56,10 +56,10 @@ export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
                 <p className="m-0 text-[15px] text-ink-soft">
                   {state.info.endsAt ? `Access until ${dateFormat.format(new Date(state.info.endsAt))}` : "Access does not expire"}
                   {" · "}
-                  {state.info.lastPage > 1 ? `Continue from page ${state.info.lastPage} of ${state.info.pageCount}` : `${state.info.pageCount} pages`}
+                  {state.info.progress.done} of {state.info.progress.total} lessons done
                 </p>
                 <Link href="/courses/pdf" className={buttonClass("dark", "mt-auto min-h-[50px] px-5")}>
-                  {state.info.lastPage > 1 ? "Continue reading" : "Start reading"}
+                  {state.info.progress.done > 0 ? "Continue the course" : "Start the course"}
                 </Link>
               </>
             )}
