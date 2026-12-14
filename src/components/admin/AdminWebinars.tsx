@@ -134,7 +134,11 @@ function WebinarsContent() {
           </thead>
           <tbody>
             {webinars?.map((w) => {
-              const past = new Date(w.startsAt) <= new Date();
+              const now = new Date().getTime();
+              const start = new Date(w.startsAt).getTime();
+              const past = start <= now;
+              // Over once its length has passed (e.g. 90 minutes after the start).
+              const ended = w.status === "FINISHED" || start + w.durationMinutes * 60_000 <= now;
               return (
                 <tr key={w.id} className="border-b border-line align-top last:border-0">
                   <td className={`${adminUi.td} whitespace-nowrap`}>
@@ -153,12 +157,12 @@ function WebinarsContent() {
                     <span
                       className={`${adminUi.badge} ${w.status === "CANCELLED" ? "bg-sand" : past ? "border border-line" : "bg-peach"}`}
                     >
-                      {w.status === "UPCOMING" && past ? "Started" : statusLabel[w.status]}
+                      {w.status === "UPCOMING" ? (ended ? "Finished" : past ? "Live now" : statusLabel.UPCOMING) : statusLabel[w.status]}
                     </span>
                   </td>
                   <td className={adminUi.td}>
                     <div className="flex flex-wrap justify-end gap-2">
-                      {w.status !== "CANCELLED" && (
+                      {w.status !== "CANCELLED" && !ended && (
                         <button
                           type="button"
                           onClick={() => {
