@@ -112,7 +112,7 @@ function OrdersContent() {
           >
             <option value="">All products</option>
             <option value="webinar">Webinar seats</option>
-            <option value="pdf-course">PDF course</option>
+            <option value="pdf-course">Guidebook</option>
             <option value="pt">All coaching plans</option>
             {productOptions
               .filter((p) => p.slug.startsWith("pt-"))

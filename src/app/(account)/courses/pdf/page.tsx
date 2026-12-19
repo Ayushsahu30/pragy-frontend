@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PdfReader from "@/components/courses/PdfReader";
 
 export const metadata: Metadata = {
-  title: "PDF course",
+  title: "The Acenshun Guidebook",
   robots: { index: false },
 };
 

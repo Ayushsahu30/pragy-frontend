@@ -15,7 +15,7 @@ const label = "flex flex-col gap-1.5";
 const errorText = (e: unknown) => (e instanceof Error && !("code" in e) ? e.message : adminErrorMessage(e));
 
 /**
- * Admin → PDF course: the course title, modules (with the description buyers
+ * Admin → Guidebook: the course title, modules (with the description buyers
  * see when they open one) and the PDF lessons in them. Shown modules and
  * lessons are live for buyers straight away.
  */
@@ -64,10 +64,10 @@ export default function AdminCourse() {
     try {
       const { count } = await filesApi.courseRecipients();
       if (count === 0) {
-        setNotice("Nobody has active PDF course access right now, so there is nobody to email.");
+        setNotice("Nobody has active Guidebook access right now, so there is nobody to email.");
         return;
       }
-      if (!window.confirm(`Email the ${people(count)} with active PDF course access that the course has been updated?`)) return;
+      if (!window.confirm(`Email the ${people(count)} with active Guidebook access that the course has been updated?`)) return;
       const sent = await filesApi.notifyCourse();
       setNotice(`Emailing ${people(sent.emailed)} now.`);
     } catch (e) {
@@ -79,7 +79,7 @@ export default function AdminCourse() {
 
   return (
     <AdminShell
-      title="PDF course"
+      title="Guidebook"
       intro="Modules and PDF lessons of the course. Shown modules and lessons are live for buyers straight away; hide one to prepare it first."
     >
       <div className="flex flex-col gap-6">

@@ -207,7 +207,7 @@ export default function PdfReader() {
   const sidebar = info && (
     <>
       <div className="rounded-3xl border border-line bg-white p-5">
-        <p className="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-rust">PDF course</p>
+        <p className="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-rust">Reading course</p>
         <h1 className="m-0 mb-3.5 mt-1.5 font-serif text-[30px] font-semibold leading-[1.05]">{info.title}</h1>
         <div
           role="progressbar"

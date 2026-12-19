@@ -19,8 +19,8 @@ export default function Courses() {
       <div className="flex min-w-0 flex-[2_1_480px] flex-col gap-4">
         <article className="flex flex-wrap items-center gap-x-7 gap-y-4 rounded-3xl border border-line px-7 py-6">
           <div className="min-w-0 flex-[1_1_260px]">
-            <Eyebrow>01 — The Starter Guide</Eyebrow>
-            <h3 className="m-0 mb-1 mt-0.5 font-serif text-[34px] font-medium leading-[1.1]">PDF Course</h3>
+            <Eyebrow>01 — Reading course</Eyebrow>
+            <h3 className="m-0 mb-1 mt-0.5 font-serif text-[34px] font-medium leading-[1.1]">The Acenshun Guidebook</h3>
             <p className="m-0 text-[15px] text-ink-soft">
               A practical introduction to our approach to maximizing your looks. Structured educational guide · Learn at your own
               pace · Read inside your private course dashboard · 30-day access.
@@ -28,7 +28,7 @@ export default function Courses() {
           </div>
           <PriceTag price={prices.pdfCourse} size="text-[52px]" />
           <ButtonLink href="/pdf-course" variant="outline">
-            Get the Starter Guide
+            Get the Guidebook
           </ButtonLink>
         </article>
 

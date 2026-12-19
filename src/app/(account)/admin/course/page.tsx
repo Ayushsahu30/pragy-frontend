@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminCourse from "@/components/admin/AdminCourse";
 
 export const metadata: Metadata = {
-  title: "PDF course · Admin",
+  title: "Guidebook · Admin",
   robots: { index: false },
 };
 

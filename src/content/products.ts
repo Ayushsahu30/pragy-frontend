@@ -49,9 +49,9 @@ export const products = {
   },
 
   pdfCourse: {
-    metaTitle: "PDF Course: The Starter Guide",
-    eyebrow: "01 — The Starter Guide",
-    title: "PDF Course",
+    metaTitle: "The Acenshun Guidebook",
+    eyebrow: "01 — Reading course",
+    title: "The Acenshun Guidebook",
     intro: "A practical introduction to our approach to maximizing your looks.",
     includesTitle: "What you get",
     includes: [
@@ -61,9 +61,9 @@ export const products = {
       "30-day access",
     ],
     price: prices.pdfCourse,
-    priceLabel: "The Starter Guide",
+    priceLabel: "The Acenshun Guidebook",
     priceNotes: ["Course access is unlocked in your private dashboard after successful payment.", "Non-refundable."],
-    cta: { label: "Get the Starter Guide", href: buyHref },
+    cta: { label: "Get the Guidebook", href: buyHref },
   },
 
   videoCourse: {

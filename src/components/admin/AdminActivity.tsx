@@ -39,7 +39,7 @@ function describe(e: AuditEntry): string {
     case "vault.notify":
       return `Emailed ${d.emailed} buyer(s) about the vault file “${d.title}”`;
     case "course.title":
-      return `Renamed the PDF course to “${d.title}”`;
+      return `Renamed the Guidebook to “${d.title}”`;
     case "course.module-add":
       return `Added the course module “${d.title}”`;
     case "course.module-update":
@@ -55,7 +55,7 @@ function describe(e: AuditEntry): string {
     case "course.lesson-delete":
       return `Deleted the lesson “${d.title}”`;
     case "course.notify":
-      return `Emailed ${d.emailed} buyer(s) that the PDF course is updated`;
+      return `Emailed ${d.emailed} buyer(s) that the Guidebook is updated`;
     case "lead.status":
       return `Marked the coaching application from ${d.email} as “${leadStatusLabel[d.to as LeadStatus] ?? d.to}”`;
     case "export.users":

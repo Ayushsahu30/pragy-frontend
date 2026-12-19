@@ -18,7 +18,7 @@ import {
  * (The discovery call is not offered: it is a call, not a course.)
  */
 const buyerGroups: { label: string; match: (slug: string) => boolean }[] = [
-  { label: "PDF course", match: (s) => s === "pdf-course" },
+  { label: "Guidebook", match: (s) => s === "pdf-course" },
   { label: "Live webinar", match: (s) => s === "webinar" },
   { label: "Video course and community", match: (s) => s === "video-course" },
   { label: "Private consultation with Pragy", match: (s) => s === "consultation" },
@@ -38,12 +38,12 @@ function groupNames(slugs: string[]): string {
     .join(", ");
 }
 
-/** Admin: the members' vault and the database backups (the PDF course has its own page). */
+/** Admin: the members' vault and the database backups (the Guidebook has its own page). */
 export default function AdminFiles() {
   return (
     <AdminShell
       title="Files & backups"
-      intro="Members' vault files and the nightly database backups. The PDF course has its own page: PDF course."
+      intro="Members' vault files and the nightly database backups. The Guidebook (reading course) has its own page: Guidebook."
     >
       <div className="flex flex-col gap-10">
         <Vault />

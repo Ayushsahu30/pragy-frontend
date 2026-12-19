@@ -27,8 +27,8 @@ const questions = [
     a: "Yes. Physique and body composition are among the areas covered through personalised coaching.",
   },
   {
-    q: "How long do I get access to the PDF course?",
-    a: "The PDF course comes with 30 days of access.",
+    q: "How long do I get access to The Acenshun Guidebook?",
+    a: "The Acenshun Guidebook comes with 30 days of access.",
   },
   {
     q: `What is included in the video course (${formatPrice(prices.videoCourse)})?`,

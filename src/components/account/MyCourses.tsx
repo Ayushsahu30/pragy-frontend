@@ -42,7 +42,7 @@ export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
           <article className="flex flex-col gap-3.5 rounded-3xl border border-line bg-white p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">PDF course</p>
+                <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">Reading course</p>
                 <h3 className="m-0 mt-0.5 font-serif text-[28px] font-medium leading-[1.15]">
                   {state.kind === "active" ? state.info.title : products.pdfCourse.priceLabel}
                 </h3>

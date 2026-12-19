@@ -376,7 +376,7 @@ export const manageApi = {
 /** Products an admin can pick, in the order shown. */
 export const productOptions: { slug: string; label: string }[] = [
   { slug: "webinar", label: "Webinar seat" },
-  { slug: "pdf-course", label: "PDF course" },
+  { slug: "pdf-course", label: "Guidebook" },
   { slug: "video-course", label: "Video course & community (Community Member badge)" },
   ...(["premium", "elite", "diamond"] as const).flatMap((plan) =>
     (["1m", "3m", "6m"] as const).map((d) => ({

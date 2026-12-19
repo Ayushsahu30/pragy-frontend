@@ -33,7 +33,7 @@ export default function ShippingPolicyPage() {
           online on the scheduled date.
         </li>
         <li>
-          <strong>PDF course ({formatPrice(prices.pdfCourse)}):</strong> available right after payment, to read
+          <strong>The Acenshun Guidebook ({formatPrice(prices.pdfCourse)}):</strong> available right after payment, to read
           on this website for 30 days. It is not sent as a file.
         </li>
         <li>

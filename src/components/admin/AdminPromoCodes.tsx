@@ -8,7 +8,7 @@ import { formatPaise } from "@/lib/payments";
 /** Product groups a code can be limited to. */
 const productGroups: { id: string; label: string; slugs: string[] }[] = [
   { id: "webinar", label: "Webinar seats", slugs: ["webinar"] },
-  { id: "pdf", label: "PDF course", slugs: ["pdf-course"] },
+  { id: "pdf", label: "Guidebook", slugs: ["pdf-course"] },
   {
     id: "pt",
     label: "Coaching plans (all 9)",

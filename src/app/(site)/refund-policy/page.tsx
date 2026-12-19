@@ -88,7 +88,7 @@ export default function RefundPolicyPage() {
       <p>The following are not refundable once paid:</p>
       <ul>
         <li>The {formatINR(prices.consultation.amount)} private consultation with Pragy</li>
-        <li>The PDF course ({formatPrice(prices.pdfCourse)})</li>
+        <li>The Acenshun Guidebook ({formatPrice(prices.pdfCourse)})</li>
         <li>The video course and community ({formatPrice(prices.videoCourse)}, paid on Skool)</li>
         <li>Personal coaching plans ({ptPlans.map((plan) => plan.name).join(", ")})</li>
       </ul>

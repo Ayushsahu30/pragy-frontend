@@ -9,9 +9,9 @@ type Locked = { slug: string; eyebrow: string; title: string; note: string; href
 const all: Locked[] = [
   {
     slug: "pdf-course",
-    eyebrow: `PDF course · ${formatPrice(prices.pdfCourse)}`,
-    title: "The Starter Guide",
-    note: "Read it here for 30 days. Unlocks the PDF Member badge and bonus files.",
+    eyebrow: `Reading course · ${formatPrice(prices.pdfCourse)}`,
+    title: "The Acenshun Guidebook",
+    note: "Read it here for 30 days. Unlocks the Guidebook Member badge and bonus files.",
     href: "/pdf-course",
     cta: "See the course",
   },

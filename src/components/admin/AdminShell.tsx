@@ -17,7 +17,7 @@ const navItems = [
   { href: "/admin/webinars", label: "Webinars" },
   { href: "/admin/promo-codes", label: "Promo codes" },
   { href: "/admin/access", label: "People & access" },
-  { href: "/admin/course", label: "PDF course" },
+  { href: "/admin/course", label: "Guidebook" },
   { href: "/admin/files", label: "Files & backups" },
   { href: "/admin/activity", label: "Activity log" },
 ];
