@@ -57,7 +57,7 @@ export const ptPlans: {
   name: string;
   prices: Record<PlanDuration, number>;
 }[] = [
-  { id: "premium", name: "Premium", prices: { "1m": 15000, "3m": 35000, "6m": 60000 } },
-  { id: "elite", name: "Elite", prices: { "1m": 20000, "3m": 55000, "6m": 90000 } },
-  { id: "diamond", name: "Diamond", prices: { "1m": 30000, "3m": 70000, "6m": 120000 } },
+  { id: "premium", name: "Premium", prices: { "1m": 14999, "3m": 34999, "6m": 59999 } },
+  { id: "elite", name: "Elite", prices: { "1m": 19999, "3m": 45999, "6m": 79999 } },
+  { id: "diamond", name: "Diamond", prices: { "1m": 29999, "3m": 69999, "6m": 199999 } },
 ];
