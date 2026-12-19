@@ -59,5 +59,5 @@ export const ptPlans: {
 }[] = [
   { id: "premium", name: "Premium", prices: { "1m": 14999, "3m": 34999, "6m": 59999 } },
   { id: "elite", name: "Elite", prices: { "1m": 19999, "3m": 45999, "6m": 79999 } },
-  { id: "diamond", name: "Diamond", prices: { "1m": 29999, "3m": 69999, "6m": 199999 } },
+  { id: "diamond", name: "Diamond", prices: { "1m": 29999, "3m": 69999, "6m": 129999 } },
 ];
