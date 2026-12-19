@@ -1,4 +1,4 @@
-import { Eyebrow, Photo, Section, sectionTitleClass } from "@/components/ui";
+import { Photo, Section, sectionTitleClass, SectionLabel } from "@/components/ui";
 
 // TODO(client): add the month and year of each photo; empty dates are hidden.
 const steps = [
@@ -33,7 +33,7 @@ export default function Journey() {
     <Section id="journey" label="My transformation" innerClassName="flex flex-col gap-14">
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
         <div className="flex flex-col gap-4">
-          <Eyebrow>My transformation</Eyebrow>
+          <SectionLabel>My transformation</SectionLabel>
           <h2 className={`${sectionTitleClass} max-w-[760px]`}>
             I started by working on <em>myself.</em>
           </h2>

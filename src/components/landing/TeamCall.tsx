@@ -1,4 +1,5 @@
-import { ButtonLink, Eyebrow } from "@/components/ui";
+import { CheckCircleIcon } from "@/components/icons";
+import { ButtonLink, SectionLabel } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { formatINR } from "@/lib/format";
 
@@ -22,8 +23,8 @@ export default function TeamCall() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-9 rounded-[36px] bg-peach px-[clamp(24px,5vw,72px)] py-14 md:py-16">
         <div className="flex flex-wrap items-stretch justify-between gap-x-12 gap-y-8">
           <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
-            <Eyebrow className="text-rust-dark">Not sure where to start?</Eyebrow>
-            <h2 className="m-0 max-w-[700px] font-serif text-[clamp(40px,5vw,64px)] font-medium leading-[1.04] tracking-[-0.01em]">
+            <SectionLabel className="text-rust-dark">Not sure where to start?</SectionLabel>
+            <h2 className="m-0 max-w-[700px] font-serif text-[clamp(26px,2.8vw,34px)] font-medium leading-[1.2]">
               Let’s figure that out first.
             </h2>
             <p className="m-0 max-w-[600px] text-[19px] text-ink-soft">
@@ -35,6 +36,19 @@ export default function TeamCall() {
               If you attend the call and decide not to join a programme, you receive a full refund. Ask for it on
               WhatsApp within 15 days of booking. A missed call is not refunded.
             </p>
+
+            {/* Phones and tablets: a short checklist here. Big screens show the three cards at the bottom instead. */}
+            <div className="flex flex-col gap-3 lg:hidden">
+              <span className="text-[17px] font-semibold">On the call, we’ll help you:</span>
+              <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[17px] leading-[1.4]">
+                {points.map((point) => (
+                  <li key={point} className="flex items-start gap-3">
+                    <CheckCircleIcon className="mt-0.5 h-5 w-5 flex-none text-rust [&_circle]:fill-white" />
+                    <span>{point.replace(/\.$/, "")}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Price card: fills the right side so it isn't empty above the price. */}
@@ -69,7 +83,7 @@ export default function TeamCall() {
           </div>
         </div>
 
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0">
+        <ul className="m-0 hidden list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0 lg:grid">
           {points.map((point) => (
             <li key={point} className="rounded-[20px] bg-white p-5.5">
               <h3 className="m-0 font-serif text-[26px] font-semibold leading-[1.15]">{point}</h3>

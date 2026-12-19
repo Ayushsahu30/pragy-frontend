@@ -1,5 +1,5 @@
 import PtApplyButton from "@/components/landing/PtApplyButton";
-import { Eyebrow, PhotoPlaceholder } from "@/components/ui";
+import { PhotoPlaceholder, SectionLabel } from "@/components/ui";
 
 
 /**
@@ -14,12 +14,12 @@ export default function PersonalTraining({ asPage = false }: { asPage?: boolean 
     <section
       id="personal-training"
       aria-label="Personal coaching"
-      className="scroll-mt-28 bg-ink px-6 py-20 text-white md:py-26"
+      className="scroll-mt-28 bg-ink px-6 py-24 text-white md:py-26"
     >
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-16 gap-y-12">
         <div className="flex min-w-0 flex-[1.1_1_360px] flex-col items-start gap-6">
-          <Eyebrow className="text-peach">Personal coaching</Eyebrow>
-          <Heading className="m-0 font-serif text-[clamp(40px,5vw,64px)] font-medium leading-[1.04] tracking-[-0.01em]">
+          <SectionLabel className="text-peach">Personal coaching</SectionLabel>
+          <Heading className="m-0 font-serif text-[clamp(26px,2.8vw,34px)] font-medium leading-[1.2]">
             A plan built around you. <em className="text-peach">Guidance throughout the process.</em>
           </Heading>
           <p className="m-0 max-w-[560px] text-[19px] text-mist">

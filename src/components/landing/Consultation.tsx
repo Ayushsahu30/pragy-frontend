@@ -1,5 +1,5 @@
 import { CheckCircleIcon } from "@/components/icons";
-import { ButtonLink, Eyebrow, Section, sectionTitleClass } from "@/components/ui";
+import { ButtonLink, Section, sectionTitleClass, SectionLabel } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { formatINR } from "@/lib/format";
 
@@ -20,7 +20,7 @@ export default function Consultation() {
       innerClassName="flex flex-col items-center gap-10 text-center"
     >
       <div className="flex flex-col items-center gap-4">
-        <Eyebrow>Direct access to Pragy</Eyebrow>
+        <SectionLabel>Direct access to Pragy</SectionLabel>
         <h2 className={`${sectionTitleClass} max-w-[820px]`}>
           Want Pragy’s personal <em>advice?</em>
         </h2>

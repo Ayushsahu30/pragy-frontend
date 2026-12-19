@@ -57,9 +57,31 @@ export function Eyebrow({ children, className = "text-rust" }: { children: React
   return <span className={`text-xs font-semibold uppercase tracking-[0.22em] ${className}`}>{children}</span>;
 }
 
+/**
+ * The big italic title that opens a home page section ("Meet Pragy"), with the
+ * section's heading as a smaller line under it, so each section is easy to spot
+ * on phones. `large` is for the very first one, at the top of the page.
+ */
+export function SectionLabel({
+  children,
+  className = "text-rust",
+  large = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  large?: boolean;
+}) {
+  const size = large ? "text-[clamp(52px,6.6vw,96px)]" : "text-[clamp(44px,5.5vw,72px)]";
+  return (
+    <span className={`font-serif font-semibold italic leading-[1.02] tracking-[-0.01em] ${size} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
 /** Shared look for section headings (h2). */
 export const sectionTitleClass =
-  "m-0 font-serif text-[clamp(40px,5vw,64px)] font-medium leading-[1.04] tracking-[-0.01em]";
+  "m-0 font-serif text-[clamp(26px,2.8vw,34px)] font-medium leading-[1.2]";
 
 /** Full-width section with the standard side padding and centred content. */
 export function Section({
@@ -76,7 +98,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-label={label} className={`scroll-mt-28 px-6 py-20 md:py-26 ${className}`}>
+    <section id={id} aria-label={label} className={`scroll-mt-28 px-6 py-24 md:py-26 ${className}`}>
       <div className={`mx-auto max-w-[1200px] ${innerClassName}`}>{children}</div>
     </section>
   );

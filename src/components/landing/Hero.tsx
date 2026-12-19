@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ButtonLink, Eyebrow } from "@/components/ui";
+import { ButtonLink, SectionLabel } from "@/components/ui";
 import { site } from "@/content/site";
 
 // "What we work on" cards: a real client's before/after collage on each
@@ -41,10 +41,10 @@ export default function Hero() {
     <section aria-labelledby="hero-title" className="px-6 pb-20 pt-12 md:pb-26 md:pt-18">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-16 gap-y-12">
         <div className="flex min-w-0 flex-[1.1_1_380px] flex-col items-start gap-6">
-          <Eyebrow>{site.name}</Eyebrow>
+          <SectionLabel large>{site.name}</SectionLabel>
           <h1
             id="hero-title"
-            className="m-0 font-serif text-[clamp(52px,6.6vw,96px)] font-medium leading-[0.98] tracking-[-0.01em]"
+            className="m-0 font-serif text-[clamp(28px,3vw,40px)] font-medium leading-[1.15]"
           >
             We help people look their <em>best.</em>
           </h1>
@@ -62,10 +62,10 @@ export default function Hero() {
             the right changes, we guide you through the process of improving your appearance.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <ButtonLink href="#courses" variant="outline">
+            <ButtonLink href="#courses" variant="dark">
               Explore Courses
             </ButtonLink>
-            <ButtonLink href="#personal-training" variant="outline">
+            <ButtonLink href="#personal-training" variant="peach">
               Work With Us
             </ButtonLink>
           </div>

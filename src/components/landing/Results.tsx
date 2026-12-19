@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from "@/components/icons";
-import { Eyebrow, Photo, Section, sectionTitleClass } from "@/components/ui";
+import { Photo, Section, sectionTitleClass, SectionLabel } from "@/components/ui";
 import { site } from "@/content/site";
 
 // Real clients. `areas` is shown only when filled in.
@@ -32,7 +32,7 @@ export default function Results() {
   return (
     <Section id="results" label="Client transformations" className="bg-cream" innerClassName="flex flex-col gap-12">
       <div className="flex flex-col gap-4">
-        <Eyebrow>Real people. Real progress.</Eyebrow>
+        <SectionLabel>Real people. Real progress.</SectionLabel>
         <h2 className={`${sectionTitleClass} max-w-[760px]`}>
           The results of having a structured <em>approach.</em>
         </h2>

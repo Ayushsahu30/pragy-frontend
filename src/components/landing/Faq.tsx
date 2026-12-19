@@ -1,5 +1,5 @@
 import { PlusIcon } from "@/components/icons";
-import { Eyebrow, Section, sectionTitleClass } from "@/components/ui";
+import { Section, sectionTitleClass, SectionLabel } from "@/components/ui";
 import { prices } from "@/content/prices";
 import { formatINR, formatPrice } from "@/lib/format";
 
@@ -48,7 +48,7 @@ export default function Faq() {
   return (
     <Section id="faq" label="Frequently asked questions" innerClassName="flex flex-wrap gap-x-16 gap-y-10">
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
-        <Eyebrow>FAQ</Eyebrow>
+        <SectionLabel>FAQ</SectionLabel>
         <h2 className={sectionTitleClass}>
           Frequently asked <em>questions.</em>
         </h2>
