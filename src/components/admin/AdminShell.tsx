@@ -69,9 +69,12 @@ export default function AdminShell({ title, intro, children }: { title: string; 
   // The extra check: has this login confirmed an emailed code (lasts 12 hours)?
   const [verify, setVerify] = useState<{ verified: boolean; email: string } | null>(null);
 
+  // Anyone who isn't an admin goes quietly to the home page, so admin pages
+  // don't advertise themselves. Admins log in first, then use My account → Admin.
+  const notAdmin = session.status === "signed-out" || (session.status === "signed-in" && !isAdmin);
   useEffect(() => {
-    if (session.status === "signed-out") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [session.status, router, pathname]);
+    if (notAdmin) router.replace("/");
+  }, [notAdmin, router]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -80,22 +83,10 @@ export default function AdminShell({ title, intro, children }: { title: string; 
     });
   }, [isAdmin]);
 
-  if (session.status !== "signed-in") {
+  if (session.status !== "signed-in" || !isAdmin) {
     return (
       <main id="main" className="flex min-h-dvh items-center justify-center bg-cream">
         <p className="m-0 text-ink-soft">Loading…</p>
-      </main>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream px-6 text-center">
-        <Eyebrow>Admin</Eyebrow>
-        <h1 className="m-0 font-serif text-[clamp(36px,4vw,48px)] font-medium leading-none">This page is for admins only.</h1>
-        <Link href="/dashboard" className={buttonClass("dark", "min-h-[50px] px-5")}>
-          Go to my account
-        </Link>
       </main>
     );
   }
