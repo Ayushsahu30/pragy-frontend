@@ -28,6 +28,8 @@ function describe(e: AuditEntry): string {
       return `Switched on code ${d.code}`;
     case "promo.disable":
       return `Switched off code ${d.code}`;
+    case "promo.delete":
+      return `Deleted code ${d.code}`;
     case "webinar.create":
       return `Scheduled webinar “${d.title}”`;
     case "webinar.update":

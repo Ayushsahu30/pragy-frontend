@@ -31,7 +31,7 @@ export default function AdminPromoCodes() {
   return (
     <AdminShell
       title="Promo codes"
-      intro="Customers type a code before paying. Each person can use a code once. A code never brings the price below ₹1. For the ₹999 discovery call: create a code worth ₹999 for coaching plans, limited to 1 use, and send it to that person."
+      intro="Customers type a code before paying. Each person can use a code once. A code never brings the price below ₹1. For the ₹999 discovery call: create a code worth ₹999 for coaching plans, limited to 1 use, and send it to that person. To delete a code, switch it off first."
     >
       <PromoContent />
     </AdminShell>
@@ -55,6 +55,18 @@ function PromoContent() {
     try {
       await manageApi.setPromoActive(c.id, !c.active);
       setNotice(`${c.code} is ${c.active ? "switched off" : "switched on"}.`);
+      setReload((r) => r + 1);
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  async function remove(c: PromoCode) {
+    setError("");
+    if (!window.confirm(`Delete the code ${c.code}? It disappears from this list and can't be switched on again.`)) return;
+    try {
+      await manageApi.deletePromo(c.id);
+      setNotice(`${c.code} is deleted.`);
       setReload((r) => r + 1);
     } catch (e) {
       handleError(e);
@@ -155,9 +167,16 @@ function PromoContent() {
                     <span className={`${adminUi.badge} ${s === "Active" ? "bg-peach" : "bg-sand"}`}>{s}</span>
                   </td>
                   <td className={`${adminUi.td} text-right`}>
-                    <button type="button" onClick={() => toggle(c)} className={`${adminUi.smallButton()} bg-white`}>
-                      {c.active ? "Switch off" : "Switch on"}
-                    </button>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <button type="button" onClick={() => toggle(c)} className={`${adminUi.smallButton()} bg-white`}>
+                        {c.active ? "Switch off" : "Switch on"}
+                      </button>
+                      {!c.active && (
+                        <button type="button" onClick={() => remove(c)} className={`${adminUi.smallButton()} bg-white`}>
+                          Delete…
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

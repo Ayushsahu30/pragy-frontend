@@ -360,6 +360,9 @@ export const manageApi = {
   createPromo: (input: PromoInput) => call<PromoCode>("/admin/promo-codes", json("POST", input)),
   setPromoActive: (id: string, active: boolean) =>
     call<PromoCode>(`/admin/promo-codes/${encodeURIComponent(id)}`, json("PATCH", { active })),
+  /** Only for a switched-off code. A used one is hidden but kept, so old orders still show their discount. */
+  deletePromo: (id: string) =>
+    call<{ deleted: true }>(`/admin/promo-codes/${encodeURIComponent(id)}`, json("DELETE")),
 
   member: (email: string) => call<Member>(`/admin/members?email=${encodeURIComponent(email)}`),
   grant: (input: GrantInput) =>
