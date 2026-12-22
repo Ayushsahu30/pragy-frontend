@@ -46,15 +46,26 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
     };
   }, [page, filter, reload, onError]);
 
+  /** Shows a lead's status in the list right away (the save carries on in the background). */
+  function showStatus(id: string, status: LeadStatus) {
+    setLoaded((prev) =>
+      prev ? { ...prev, data: { ...prev.data, leads: prev.data.leads.map((l) => (l.id === id ? { ...l, status } : l)) } } : prev,
+    );
+  }
+
   async function setStatus(id: string, status: LeadStatus) {
+    const before = result?.leads.find((l) => l.id === id)?.status;
+    showStatus(id, status);
     setSaving(id);
     try {
       await manageApi.setLeadStatus(id, status);
-      setReload((r) => r + 1);
+      // With a status filter on, the lead may no longer belong in this list.
+      if (filter) setReload((r) => r + 1);
     } catch (e) {
+      if (before) showStatus(id, before);
       onError(e);
     }
-    setSaving(null);
+    setSaving((current) => (current === id ? null : current));
   }
 
   async function download() {
@@ -157,7 +168,7 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
                   <select
                     id={`lead-${l.id}`}
                     value={l.status}
-                    disabled={saving === l.id}
+                    aria-busy={saving === l.id}
                     onChange={(e) => setStatus(l.id, e.target.value as LeadStatus)}
                     className={`min-h-11 cursor-pointer rounded-full px-3 font-sans text-sm font-semibold ${statusStyle[l.status]}`}
                   >
