@@ -47,10 +47,26 @@ const nextConfig: NextConfig = {
   // Only the live site may appear in search results. Vercel sets VERCEL_ENV to
   // "preview" for staging.acenshun.com and other test copies of the site.
   // The hidden coaching plans page is never listed, on any copy of the site.
+  //
+  // Every page also gets basic browser protections: no other site may show our
+  // pages inside a frame (stops click-jacking tricks), no guessing file types,
+  // only the site name is passed on when a visitor follows a link elsewhere, and
+  // no camera, microphone or location access. /api/... answers come from the
+  // backend, which sets its own (stricter) protections.
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
-    if (process.env.VERCEL_ENV === "production") return [{ source: "/coaching-plans/:path*", headers: noindex }];
-    return [{ source: "/:path*", headers: noindex }];
+    const security = {
+      source: "/((?!api/).*)",
+      headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+      ],
+    };
+    if (process.env.VERCEL_ENV === "production") return [security, { source: "/coaching-plans/:path*", headers: noindex }];
+    return [security, { source: "/:path*", headers: noindex }];
   },
 };
 
