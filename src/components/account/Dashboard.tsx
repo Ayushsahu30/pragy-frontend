@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import LockedProducts from "@/components/account/LockedProducts";
-import MyCalls, { BookCalls, callsToBook, hasBookedCall, useMyCalls } from "@/components/account/MyCalls";
-import MyCourses from "@/components/account/MyCourses";
+import MyCalls, { BookCalls, callsToBook, hasBookedCall, showsCalls, useMyCalls } from "@/components/account/MyCalls";
+import MyCourses, { useMyCourse } from "@/components/account/MyCourses";
 import MyPayments from "@/components/account/MyPayments";
-import MyVault from "@/components/account/MyVault";
+import MyVault, { showsVault, useMyVault } from "@/components/account/MyVault";
 import WebinarSpot from "@/components/account/WebinarSpot";
 import ProfileForm from "@/components/auth/ProfileForm";
 import { buttonClass, Eyebrow } from "@/components/ui";
@@ -41,12 +41,20 @@ export default function Dashboard() {
   const [overview, setOverview] = useState<AccountOverview | null>(null);
   const ready = session.status === "signed-in" && !session.user.needsProfile;
   const calls = useMyCalls(ready);
+  const course = useMyCourse(ready);
+  const vault = useMyVault(ready);
 
   // Owned products, badges and counts.
   useEffect(() => {
     if (!ready) return;
     accountApi.overview().then(setOverview, () => undefined);
   }, [ready]);
+
+  // Sections appear only once loaded, so a link like /dashboard#calls has to jump again after that.
+  const sectionsLoaded = course.kind !== "loading" && (vault.items !== null || vault.failed) && (calls.calls !== null || calls.failed);
+  useEffect(() => {
+    if (sectionsLoaded && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [sectionsLoaded]);
 
   // Not logged in (or logged out from another device): go to login, then come back.
   useEffect(() => {
@@ -66,10 +74,18 @@ export default function Dashboard() {
   // The running personal coaching plan, if any.
   const coachingPlan = overview?.products.find((p) => p.active && isPtProduct(p.slug)) ?? null;
   const canBook = callsToBook(calls.calls).length > 0;
+  const hasCourse = course.kind !== "loading" && course.kind !== "none";
   const nav = [
     ...navItems.slice(0, 1),
     ...(coachingPlan ? [{ href: "#coaching", label: "My coaching" }] : []),
-    ...navItems.slice(1, -1),
+    ...navItems
+      .slice(1, -1)
+      .filter(
+        (i) =>
+          (i.href !== "#courses" || hasCourse) &&
+          (i.href !== "#vault" || showsVault(vault)) &&
+          (i.href !== "#calls" || showsCalls(calls)),
+      ),
     ...(canBook ? [{ href: "#book-call", label: "Book a call" }] : []),
     ...navItems.slice(-1),
   ];
@@ -217,9 +233,9 @@ export default function Dashboard() {
           </section>
         )}
 
-        <MyCourses sectionTitle={sectionTitle} />
+        <MyCourses state={course} sectionTitle={sectionTitle} />
 
-        <MyVault sectionTitle={sectionTitle} isMember={(overview?.stats.activeCourses ?? 0) > 0} />
+        <MyVault state={vault} sectionTitle={sectionTitle} />
 
         <MyCalls state={calls} sectionTitle={sectionTitle} email={user.email} />
 

@@ -4,22 +4,35 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { products } from "@/content/products";
+import { ApiError } from "@/lib/auth";
 import { courseApi, type CourseInfo } from "@/lib/payments";
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
-type State = { kind: "loading" } | { kind: "none" } | { kind: "preparing" } | { kind: "active"; info: CourseInfo };
+export type MyCourseState =
+  | { kind: "loading" }
+  | { kind: "none" }
+  | { kind: "error" }
+  | { kind: "preparing" }
+  | { kind: "active"; info: CourseInfo };
 
-/** Dashboard section: the courses the user can open, with their access dates. */
-export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
-  const [state, setState] = useState<State>({ kind: "loading" });
-
+/** Loads the user's course; "none" when they have no active access. Shared by "My courses" and the menu. */
+export function useMyCourse(enabled: boolean): MyCourseState {
+  const [state, setState] = useState<MyCourseState>({ kind: "loading" });
   useEffect(() => {
+    if (!enabled) return;
     courseApi.info().then(
       (info) => setState(info.progress.total === 0 ? { kind: "preparing" } : { kind: "active", info }),
-      () => setState({ kind: "none" }),
+      // 403 = no access. Anything else is a real problem, so a buyer never sees their course just disappear.
+      (e) => setState({ kind: e instanceof ApiError && e.status === 403 ? "none" : "error" }),
     );
-  }, []);
+  }, [enabled]);
+  return state;
+}
+
+/** Dashboard section: the courses the user can open, with their access dates. Hidden when they have none. */
+export default function MyCourses({ state, sectionTitle }: { state: MyCourseState; sectionTitle: string }) {
+  if (state.kind === "loading" || state.kind === "none") return null;
 
   return (
     <section id="courses" aria-labelledby="dash-courses" className="flex scroll-mt-6 flex-col gap-4">
@@ -27,16 +40,8 @@ export default function MyCourses({ sectionTitle }: { sectionTitle: string }) {
         My courses
       </h2>
 
-      {state.kind === "loading" ? (
-        <p className="m-0 text-[15px] text-ink-soft">Loading…</p>
-      ) : state.kind === "none" ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-field bg-white px-6 py-8 text-center">
-          <h3 className="m-0 font-serif text-[28px] font-medium leading-[1.15]">No courses yet</h3>
-          <p className="m-0 max-w-[420px] text-[15px] text-ink-soft">Courses you buy appear here with their access period.</p>
-          <Link href="/#courses" className={buttonClass("dark", "min-h-[50px] px-5")}>
-            Browse courses
-          </Link>
-        </div>
+      {state.kind === "error" ? (
+        <p className="m-0 text-[15px] text-ink-soft">Your courses could not be loaded. Please refresh the page.</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
           <article className="flex flex-col gap-3.5 rounded-3xl border border-line bg-white p-6">

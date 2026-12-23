@@ -5,45 +5,42 @@ import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { accountApi, type VaultItem, vaultKindLabel } from "@/lib/account";
 
-/**
- * Dashboard section: bonus files for members. The backend only sends the
- * files this user's active access allows. They open on the website only
- * (with the member's email on them), never as downloads.
- */
-export default function MyVault({ sectionTitle, isMember }: { sectionTitle: string; isMember: boolean }) {
-  const [items, setItems] = useState<VaultItem[] | null>(null);
+export type MyVaultState = { items: VaultItem[] | null; failed: boolean };
 
+/** Loads the vault files this user may see. Shared by "Members' vault" and the menu. */
+export function useMyVault(enabled: boolean): MyVaultState {
+  const [state, setState] = useState<MyVaultState>({ items: null, failed: false });
   useEffect(() => {
+    if (!enabled) return;
     accountApi.vault().then(
-      (r) => setItems(r.items),
-      () => setItems([]),
+      (r) => setState({ items: r.items, failed: false }),
+      () => setState({ items: null, failed: true }),
     );
-  }, []);
+  }, [enabled]);
+  return state;
+}
+
+/** True when there is something to show in the vault section. */
+export const showsVault = (state: MyVaultState) => state.failed || (state.items?.length ?? 0) > 0;
+
+/**
+ * Dashboard section: bonus files for members. Hidden when there are none.
+ * The backend only sends the files this user's active access allows. They
+ * open on the website only (with the member's email on them), never as downloads.
+ */
+export default function MyVault({ state, sectionTitle }: { state: MyVaultState; sectionTitle: string }) {
+  if (!showsVault(state)) return null;
 
   return (
     <section id="vault" aria-labelledby="dash-vault" className="flex scroll-mt-6 flex-col gap-4">
       <h2 id="dash-vault" className={sectionTitle}>
         Members&apos; vault
       </h2>
-      {!items ? (
-        <p className="m-0 text-[15px] text-ink-soft">Loading…</p>
-      ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-field bg-white px-6 py-8 text-center">
-          <h3 className="m-0 font-serif text-[26px] font-medium">{isMember ? "Bonus files are on their way" : "For members only"}</h3>
-          <p className="m-0 max-w-[440px] text-[15px] text-ink-soft">
-            {isMember
-              ? "Extra guides and checklists for your course will appear here."
-              : "Extra guides and checklists unlock when you buy a course."}
-          </p>
-          {!isMember && (
-            <Link href="/#courses" className={buttonClass("dark", "min-h-[50px] px-5")}>
-              Browse courses
-            </Link>
-          )}
-        </div>
+      {state.failed ? (
+        <p className="m-0 text-[15px] text-ink-soft">Your vault could not be loaded. Please refresh the page.</p>
       ) : (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4 p-0">
-          {items.map((item) => (
+          {state.items?.map((item) => (
             <li key={item.id} className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-6">
               <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">
                 Bonus {vaultKindLabel[item.kind].toLowerCase()}

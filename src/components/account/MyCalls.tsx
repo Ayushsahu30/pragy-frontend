@@ -30,18 +30,19 @@ const offers: Record<CallProduct, { eyebrow: string; title: string; note: string
 
 const isCancelled = (c: MyCall) => c.refunded || c.status === "CANCELLED";
 
-export type MyCallsState = { calls: MyCall[] | null; now: number; refresh: () => void };
+/** "calls" stays null until loaded; "failed" = the first load did not work. */
+export type MyCallsState = { calls: MyCall[] | null; now: number; failed: boolean; refresh: () => void };
 
 /** Loads the user's calls; shared by "Book a call" and "My calls". */
 export function useMyCalls(enabled: boolean): MyCallsState {
-  const [loaded, setLoaded] = useState<{ calls: MyCall[] | null; now: number }>({ calls: null, now: 0 });
+  const [loaded, setLoaded] = useState<Omit<MyCallsState, "refresh">>({ calls: null, now: 0, failed: false });
   const [reload, setReload] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     callsApi.mine().then(
       // "now" is when the list was loaded, to tell past calls from upcoming ones.
-      (r) => setLoaded({ calls: r.calls, now: Date.now() }),
-      () => setLoaded((l) => ({ calls: l.calls ?? [], now: Date.now() })),
+      (r) => setLoaded({ calls: r.calls, now: Date.now(), failed: false }),
+      () => setLoaded((l) => ({ calls: l.calls, now: Date.now(), failed: !l.calls })),
     );
   }, [enabled, reload]);
   return { ...loaded, refresh: () => setReload((n) => n + 1) };
@@ -85,7 +86,19 @@ export function BookCalls({ state, sectionTitle }: { state: MyCallsState; sectio
   );
 }
 
-/** Dashboard section: the user's booked calls (with Meet links) and recently cancelled ones. */
+/** Booked calls, then cancelled ones, which stay for 30 days after their time, with the reason. */
+function shownCalls({ calls, now }: MyCallsState): MyCall[] {
+  const all = calls ?? [];
+  return [
+    ...all.filter((c) => !isCancelled(c)),
+    ...all.filter((c) => isCancelled(c) && new Date(c.startsAt).getTime() > now - 30 * 86_400_000),
+  ];
+}
+
+/** True when there is something to show in "My calls". */
+export const showsCalls = (state: MyCallsState) => state.failed || shownCalls(state).length > 0;
+
+/** Dashboard section: the user's booked calls (with Meet links) and recently cancelled ones. Hidden when there are none. */
 export default function MyCalls({
   state,
   sectionTitle,
@@ -96,29 +109,17 @@ export default function MyCalls({
   /** The customer's email, quoted in the WhatsApp message for a change request. */
   email: string;
 }) {
-  const { calls, now } = state;
-  const active = (calls ?? []).filter((c) => !isCancelled(c));
-  // Cancelled calls stay visible for 30 days after their time, with the reason.
-  const recentlyCancelled = (calls ?? []).filter(
-    (c) => isCancelled(c) && new Date(c.startsAt).getTime() > now - 30 * 86_400_000,
-  );
-  const live = [...active, ...recentlyCancelled];
+  const { now } = state;
+  const live = shownCalls(state);
+  if (!showsCalls(state)) return null;
 
   return (
     <section id="calls" aria-labelledby="dash-calls" className="flex scroll-mt-6 flex-col gap-4">
       <h2 id="dash-calls" className={sectionTitle}>
         My calls
       </h2>
-      {!calls ? (
-        <p className="m-0 text-[15px] text-ink-soft">Loading…</p>
-      ) : live.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-field bg-white px-6 py-8 text-center">
-          <h3 className="m-0 font-serif text-[28px] font-medium leading-[1.15]">No calls yet</h3>
-          <p className="m-0 max-w-[420px] text-[15px] text-ink-soft">Book a call and the time and Google Meet link appear here.</p>
-          <a href="#book-call" className={buttonClass("dark", "min-h-[50px] px-5")}>
-            Book a call
-          </a>
-        </div>
+      {state.failed ? (
+        <p className="m-0 text-[15px] text-ink-soft">Your calls could not be loaded. Please refresh the page.</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
           {live.map((c) => {
