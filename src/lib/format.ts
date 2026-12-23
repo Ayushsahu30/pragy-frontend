@@ -30,3 +30,7 @@ export const formatPrice = (price: Price) =>
 export function orPlaceholder(value: string, placeholder: string): string {
   return value.trim() ? value : `[${placeholder}]`;
 }
+
+/** "2026-12-24" -> "24 December 2026" */
+export const formatDay = (day: string) =>
+  new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(day));

@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import LegalPage from "@/components/LegalPage";
 import { site } from "@/content/site";
 import { orPlaceholder } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = pageMetadata({
+  title: "Contact",
+  description: "Contact the Acenshun team by email or WhatsApp. We are based in Indore, India, and usually reply within one working day.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

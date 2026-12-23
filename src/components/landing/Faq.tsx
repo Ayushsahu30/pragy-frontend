@@ -7,6 +7,10 @@ const team = formatINR(prices.teamCall.amount);
 
 const questions = [
   {
+    q: "What is looksmaxing?",
+    a: "Looksmaxing means improving your appearance in a planned way. At Acenshun that covers physique, facial aesthetics, skin, hair, grooming, nutrition, posture and style.",
+  },
+  {
     q: "Where should I start?",
     a: `If you’re unsure, book the ${team} discovery session. Our team will understand your goals and recommend the most suitable starting point.`,
   },

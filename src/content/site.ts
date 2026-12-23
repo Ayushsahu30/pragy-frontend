@@ -72,6 +72,16 @@ export const navLinks = [
   { href: "/#faq", label: "FAQ" },
 ];
 
+/** Page links in the footer. They also help Google find every page. */
+export const pageLinks = [
+  { href: "/about", label: "About" },
+  { href: "/pdf-course", label: "Guidebook" },
+  { href: "/video-course", label: "Video course" },
+  { href: "/team-call", label: "Discovery session" },
+  { href: "/consultation", label: "Consultation" },
+  { href: "/personal-training", label: "Personal coaching" },
+];
+
 export const legalLinks = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms & Conditions" },

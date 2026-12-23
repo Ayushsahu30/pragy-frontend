@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
 import { site } from "@/content/site";
 import { orPlaceholder } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Terms & Conditions" };
+export const metadata: Metadata = pageMetadata({
+  title: "Terms & Conditions",
+  description: "The terms for using acenshun.com: accounts, payments, calls, refunds, use of our content, and results and health.",
+  path: "/terms",
+});
 
 // DRAFT: to be reviewed by a lawyer before launch.
 export default function TermsPage() {

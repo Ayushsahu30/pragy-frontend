@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ChatIcon, InstagramIcon, ShieldIcon, YouTubeIcon } from "@/components/icons";
-import { legalLinks, site } from "@/content/site";
+import { visibleArticles } from "@/content/articles";
+import { legalLinks, pageLinks, site } from "@/content/site";
 import BrandLogo from "@/components/BrandLogo";
 import { CookieSettingsButton } from "@/components/tracking/ConsentBanner";
+
+const articleLinks = visibleArticles.length > 0 ? [{ href: "/blog", label: "Articles" }] : [];
 
 export default function SiteFooter() {
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach";
@@ -49,9 +52,18 @@ export default function SiteFooter() {
               WhatsApp: +{site.whatsappNumber.replace(/^(91)(\d{5})(\d{5})$/, "$1 $2 $3")}
             </a>
           </div>
-          <nav aria-label="Legal">
+          <nav aria-label="Footer" className="flex max-w-[640px] flex-col gap-4">
             <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-1 p-0 text-[15px] font-medium">
-              {[{ href: "/#courses", label: "Courses" }, ...legalLinks].map((link) => (
+              {[...pageLinks, ...articleLinks].map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={`inline-block rounded py-3 text-white no-underline hover:text-peach ${focus}`}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-1 border-t border-ink-deep p-0 pt-4 text-[15px] font-medium">
+              {legalLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={`inline-block rounded py-3 text-white no-underline hover:text-peach ${focus}`}>
                     {link.label}

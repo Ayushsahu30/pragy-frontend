@@ -83,6 +83,10 @@ export function SectionLabel({
 export const sectionTitleClass =
   "m-0 font-serif text-[clamp(26px,2.8vw,34px)] font-medium leading-[1.2]";
 
+/** Plain h2, p, ul and a inside long text (legal pages, articles). */
+export const proseClass =
+  "flex flex-col gap-4 text-base text-ink-soft [&_a]:font-semibold [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_h2]:m-0 [&_h2]:mt-6 [&_h2]:font-serif [&_h2]:text-[32px] [&_h2]:font-medium [&_h2]:leading-[1.15] [&_h2]:text-ink [&_li]:mt-1.5 [&_p]:m-0 [&_strong]:text-ink [&_ul]:m-0 [&_ul]:list-disc [&_ul]:pl-6";
+
 /** Full-width section with the standard side padding and centred content. */
 export function Section({
   id,

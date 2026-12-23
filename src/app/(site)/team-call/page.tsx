@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageMetadata } from "@/lib/seo";
+import { productGraph } from "@/lib/structured-data";
 import CallBuyBox from "@/components/payments/CallBuyBox";
 import ProductPage from "@/components/ProductPage";
 import { products } from "@/content/products";
 
 const product = products.teamCall;
 
-export const metadata: Metadata = { title: product.metaTitle, description: product.intro };
+const path = "/team-call";
+
+export const metadata: Metadata = pageMetadata({
+  title: product.metaTitle,
+  description: product.metaDescription,
+  path,
+});
 
 export default function TeamCallPage() {
-  return <ProductPage product={product} buyBox={<CallBuyBox product={product} slug="team-call" />} />;
+  return (
+    <>
+      <JsonLd data={productGraph(product, path)} />
+      <ProductPage product={product} buyBox={<CallBuyBox product={product} slug="team-call" />} />
+    </>
+  );
 }

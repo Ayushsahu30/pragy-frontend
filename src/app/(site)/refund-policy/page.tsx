@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import LegalPage from "@/components/LegalPage";
 import { prices, ptPlans } from "@/content/prices";
 import { site } from "@/content/site";
 import { formatINR, formatPrice } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Refund Policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Refund Policy",
+  description: "What can be refunded at Acenshun, how to ask for a refund of the discovery session, and the rules for cancelling or rescheduling a call.",
+  path: "/refund-policy",
+});
 
 /** Number of days after booking in which the discovery session can be refunded. */
 const refundWindowDays = 15;

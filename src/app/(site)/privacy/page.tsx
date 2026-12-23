@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
 import { CookieSettingsButton } from "@/components/tracking/ConsentBanner";
 import { site } from "@/content/site";
 import { orPlaceholder } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  description: "What personal data Acenshun collects, why we use it, who we share it with, how long we keep it, and the rights you have over it.",
+  path: "/privacy",
+});
 
 // DRAFT: to be reviewed by a lawyer before launch (India's DPDP Act 2023).
 export default function PrivacyPage() {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import FaqList from "@/components/FaqList";
 import { CheckCircleIcon } from "@/components/icons";
 import PriceTag from "@/components/PriceTag";
 import OutboundButton from "@/components/tracking/OutboundButton";
@@ -80,6 +81,8 @@ export default function ProductPage({ product, buyBox }: { product: Product; buy
           )}
         </aside>
       </div>
+
+      {product.faqs && <FaqList questions={product.faqs} />}
     </section>
   );
 }

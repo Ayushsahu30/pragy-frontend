@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
 import { prices } from "@/content/prices";
 import { site } from "@/content/site";
 import { formatINR, formatPrice } from "@/lib/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Shipping & Delivery Policy",
   description: "How and when you get access to the courses, webinar, calls and coaching you buy. Everything is delivered online.",
-};
+  path: "/shipping-policy",
+});
 
 // DRAFT: to be reviewed by a lawyer before launch.
 export default function ShippingPolicyPage() {

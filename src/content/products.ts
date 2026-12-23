@@ -1,11 +1,18 @@
+import { consultationFaqs, discoveryFaqs, guidebookFaqs, videoCourseFaqs, type Question } from "@/content/faqs";
 import { prices, skoolPriceUsd, type Price } from "@/content/prices";
 import { formatINR } from "@/lib/format";
 import { site } from "@/content/site";
 
 /** Text for each product's sales page. Prices come from prices.ts. */
 export type Product = {
-  /** Browser tab title. */
+  /** Title in Google and in the browser tab ("| Acenshun" is added after it). */
   metaTitle: string;
+  /** The grey text under the title in Google. About 150 characters. */
+  metaDescription: string;
+  /** What it is, for the facts Google and AI tools read (src/lib/structured-data.ts). */
+  schemaType: "Course" | "Service";
+  /** Its plain name for those facts, when `title` is a sentence. */
+  schemaName?: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -19,6 +26,8 @@ export type Product = {
   /** `track`: count clicks on this button (for buttons that leave the website). */
   cta: { label: string; href: string; external?: boolean; track?: "skool" };
   ctaNote?: string;
+  /** Questions and answers at the bottom of the page. */
+  faqs?: Question[];
 };
 
 // Buying is built in Phase 4. Until then, "Buy" buttons go to the login page.
@@ -28,7 +37,10 @@ const team = `₹${prices.teamCall.amount}`;
 export const products = {
   // Reached only from ad links; not linked from the landing page.
   webinar: {
-    metaTitle: "Webinar with Pragy",
+    metaTitle: "Live Looksmaxing Webinar with Pragy",
+    metaDescription:
+      "Join a live online looksmaxing session with Pragy Gurjar, founder of Acenshun. Learn what to work on first and ask your questions live.",
+    schemaType: "Service",
     eyebrow: "Live webinar",
     title: "Webinar with Pragy",
     intro: "A live online session with Pragy, our founder. Learn what to work on first for your appearance, and ask your questions live.",
@@ -51,7 +63,9 @@ export const products = {
   },
 
   pdfCourse: {
-    metaTitle: "The Acenshun Guidebook",
+    metaTitle: "Looksmaxing Guidebook: Skin, Jawline & Face",
+    metaDescription: `The Acenshun Guidebook is a practical looksmaxing course you read online: skin, jawline, eye area, facial fat and more. ${formatINR(prices.pdfCourse.amount)} for 30 days of access.`,
+    schemaType: "Course",
     eyebrow: "01 — Reading course",
     title: "The Acenshun Guidebook",
     intro: "A practical introduction to our approach to maximising your looks.",
@@ -80,10 +94,13 @@ export const products = {
       "Non-refundable.",
     ],
     cta: { label: "Get the Guidebook", href: buyHref },
+    faqs: guidebookFaqs,
   },
 
   videoCourse: {
-    metaTitle: "Video Course + Community",
+    metaTitle: "Looksmaxing Video Course + Community",
+    metaDescription: `Learn looksmaxing through video lessons on skincare, hair, grooming, jawline, posture and fitness, with a members’ community on Skool. $${skoolPriceUsd} a month.`,
+    schemaType: "Course",
     eyebrow: "02 — The Complete Experience",
     title: "Video Course + Community",
     intro: "Go beyond reading. Learn through detailed video lessons and become part of the community.",
@@ -123,10 +140,14 @@ export const products = {
     cta: site.skoolUrl
       ? { label: "Join the Community", href: site.skoolUrl, external: true, track: "skool" }
       : { label: "Join the Community", href: buyHref },
+    faqs: videoCourseFaqs,
   },
 
   teamCall: {
-    metaTitle: "Discovery session",
+    metaTitle: "Looksmaxing Discovery Session",
+    metaDescription: `Not sure where to start with looksmaxing? Talk to the Acenshun team for 30 minutes on Google Meet. ${formatINR(prices.teamCall.amount)}, refundable if you attend and don’t join a programme.`,
+    schemaType: "Service",
+    schemaName: "Looksmaxing discovery session",
     eyebrow: "Not sure where to start?",
     title: "Let’s figure that out first.",
     intro:
@@ -147,10 +168,15 @@ export const products = {
     ],
     cta: { label: "Book Your Discovery Session", href: buyHref },
     ctaNote: "Pick your time slot, then pay.",
+    faqs: discoveryFaqs,
   },
 
   consultation: {
-    metaTitle: "Private consultation with Pragy",
+    metaTitle: "1-on-1 Looksmaxing Consultation with Pragy",
+    metaDescription:
+      "Book a private 30-minute online consultation with looksmaxing coach Pragy Gurjar. Discuss your physique, skincare, grooming and next steps.",
+    schemaType: "Service",
+    schemaName: "Private looksmaxing consultation with Pragy Gurjar",
     eyebrow: "Direct access to Pragy",
     title: "Want Pragy’s personal advice?",
     intro:
@@ -171,5 +197,6 @@ export const products = {
     ],
     cta: { label: "Book a Private Session", href: buyHref },
     ctaNote: "Pick your time slot, then pay.",
+    faqs: consultationFaqs,
   },
 } satisfies Record<string, Product>;
