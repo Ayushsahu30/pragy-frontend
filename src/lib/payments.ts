@@ -219,11 +219,16 @@ export function formatPaise(paise: number): string {
 type RazorpaySuccess = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayFailure = { error?: { description?: string } };
 
+/** Closes the payment window just before the order expires (30 minutes, set in the backend). */
+const CHECKOUT_TIMEOUT_SECONDS = 29 * 60;
+
 type RazorpayOptions = {
   key: string;
   amount: number;
   currency: string;
   order_id: string;
+  /** Seconds until Razorpay closes the window, so nobody pays an expired order. */
+  timeout: number;
   name: string;
   description: string;
   prefill: { name: string; email: string; contact: string };
@@ -275,6 +280,7 @@ export async function openCheckout(
       amount: details.amountPaise,
       currency: details.currency,
       order_id: details.razorpayOrderId,
+      timeout: CHECKOUT_TIMEOUT_SECONDS,
       name: brandName,
       description: details.description,
       prefill: details.prefill,

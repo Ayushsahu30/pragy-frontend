@@ -56,7 +56,8 @@ export default function PaymentSuccess() {
   }, [session.status, orderId]);
 
   const paid = order?.status === "PAID";
-  const failed = order?.status === "FAILED";
+  // REFUNDED here = paid too late, so the money went straight back.
+  const failed = order?.status === "FAILED" || order?.status === "REFUNDED";
   const coaching = Boolean(order && isPtProduct(order.product.slug));
   const callRetry: Record<string, string> = { "team-call": "/team-call", consultation: "/consultation" };
   const retry = !order
