@@ -1,5 +1,6 @@
+import CoachingVideo from "@/components/landing/CoachingVideo";
 import PtApplyButton from "@/components/landing/PtApplyButton";
-import { PhotoPlaceholder, SectionLabel } from "@/components/ui";
+import { SectionLabel } from "@/components/ui";
 
 
 /**
@@ -39,13 +40,8 @@ export default function PersonalTraining({ asPage = false }: { asPage?: boolean 
           <span className="text-sm text-mist">Applying is free. There is no payment at this stage.</span>
         </div>
 
-        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5">
-          <PhotoPlaceholder
-            dark
-            label="Video of Pragy"
-            className="aspect-[4/5] max-h-[620px] w-full rounded-b-[28px] rounded-t-[220px]"
-          />
-          <span className="text-sm text-mist">Watch: How personal coaching works.</span>
+        <div className="flex min-w-0 flex-[1_1_360px] justify-center">
+          <CoachingVideo />
         </div>
       </div>
     </section>

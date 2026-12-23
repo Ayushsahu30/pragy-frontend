@@ -105,32 +105,6 @@ export function Section({
 }
 
 /**
- * Grey box shown where a photo will go. Replace with <Image> once the
- * client sends the photos.
- */
-export function PhotoPlaceholder({
-  label,
-  className = "",
-  dark = false,
-}: {
-  label: string;
-  className?: string;
-  dark?: boolean;
-}) {
-  return (
-    <div
-      role="img"
-      aria-label={`Photo coming soon: ${label}`}
-      className={`flex items-center justify-center p-4 text-center text-[11px] font-semibold uppercase tracking-[0.18em] ${
-        dark ? "bg-ink-deep text-mist" : "bg-sand text-ink-soft"
-      } ${className}`}
-    >
-      [{label}]
-    </div>
-  );
-}
-
-/**
  * Real photo in a rounded box. The box's size comes from `className`; the
  * image covers it, and `position` chooses which part stays visible.
  * Next.js serves a resized WebP version for each screen size.
