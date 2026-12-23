@@ -89,3 +89,15 @@ export function joinPhone(country: string, local: string): string {
   const dial = countries.find((c) => c.iso === country)?.dial ?? "91";
   return `+${dial}${typed.replace(/^0+/, "")}`;
 }
+
+/**
+ * What is wrong with a full number from joinPhone, or null if it is fine.
+ * India and the US/Canada have a fixed length; other countries vary.
+ * The backend has the same rule (UpdateProfileDto).
+ */
+export function phoneProblem(full: string): string | null {
+  if (full.startsWith("+91"))
+    return /^\+91[6-9]\d{9}$/.test(full) ? null : "Please enter a correct 10-digit mobile number.";
+  if (full.startsWith("+1")) return /^\+1[2-9]\d{9}$/.test(full) ? null : "Please enter a correct 10-digit phone number.";
+  return /^\+[2-9]\d{6,14}$/.test(full) ? null : "Please enter a correct phone number with its country code.";
+}

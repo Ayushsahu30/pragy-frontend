@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui";
-import { countries, joinPhone, OTHER_COUNTRY, splitPhone } from "@/content/countries";
+import { countries, joinPhone, OTHER_COUNTRY, phoneProblem, splitPhone } from "@/content/countries";
 import { ApiError, authApi, type PublicUser } from "@/lib/auth";
 import { setSignedIn } from "@/lib/session";
 
@@ -39,13 +39,20 @@ export default function ProfileForm({
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    setSaved(false);
+    const fullPhone = joinPhone(country, phone);
+    const problem = phoneProblem(fullPhone);
+    if (problem) {
+      setError(problem);
+      document.getElementById(`${id}-phone`)?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
-    setSaved(false);
     try {
       const { user: updated } = await authApi.updateProfile({
         name: name.trim(),
-        phone: joinPhone(country, phone),
+        phone: fullPhone,
         marketingConsent: consent,
       });
       setSignedIn(updated);
