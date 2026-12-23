@@ -52,7 +52,8 @@ export default function Hero() {
             Acenshun was founded by {site.fullName}. We help people improve their overall appearance through a
             structured, personalised approach to maximising your looks.
           </p>
-          <div className="mt-2 flex flex-wrap gap-3">
+          {/* Phones: right after the first paragraph, so they show without scrolling. Laptops: below the text. */}
+          <div className="mt-2 flex flex-wrap gap-3 lg:order-last">
             <ButtonLink href="#courses" variant="dark">
               Explore Courses
             </ButtonLink>
