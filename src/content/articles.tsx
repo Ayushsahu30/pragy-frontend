@@ -36,7 +36,7 @@ export const articles: Article[] = [
     metaTitle: "What Is Looksmaxing? A Simple Guide",
     description: "What looksmaxing (or looksmaxxing) means, what it covers, what to avoid, and how to start with habits that are safe and realistic.",
     date: "2026-12-24",
-    approved: false,
+    approved: true,
     shortAnswer:
       "Looksmaxing, also spelled looksmaxxing, means improving your appearance in a planned way. The useful part is simple: fitness, skin, hair, grooming, posture and style, worked on in the right order. The risky part is extreme advice from the internet, which you should skip.",
     body: (
@@ -88,7 +88,7 @@ export const articles: Article[] = [
     title: "Looksmaxing for beginners: what to work on first",
     description: "A simple order for beginners: sleep, food and training first, then haircut, skin, posture and clothes. With a plan for your first 30 days.",
     date: "2026-12-24",
-    approved: false,
+    approved: true,
     shortAnswer:
       "Start with the changes that are cheap, safe and easy to notice: a haircut that suits you, a basic skin routine, clothes that fit, and better posture. At the same time, begin the slow work on sleep, food and training, because that takes months to show.",
     body: (
@@ -145,7 +145,7 @@ export const articles: Article[] = [
     metaTitle: "How to Reduce Face Bloating (Debloating)",
     description: "Why your face looks puffy in the morning, which habits can help with debloating, what does not work, and when to see a doctor.",
     date: "2026-12-24",
-    approved: false,
+    approved: true,
     shortAnswer:
       "A puffy face in the morning is often water, not fat. Salty food, alcohol and poor sleep are common reasons, and it usually settles during the day. Less salt, regular sleep and less alcohol can help. Puffiness that stays, hurts or appears suddenly needs a doctor.",
     body: (
@@ -196,7 +196,7 @@ export const articles: Article[] = [
     metaTitle: "How to Get a Better Jawline Naturally",
     description: "What really makes a jawline look sharper: body fat, posture, beard and haircut. Plus an honest look at mewing and jaw exercises.",
     date: "2026-12-24",
-    approved: false,
+    approved: true,
     shortAnswer:
       "Your bone structure is set mostly by genetics, but how clearly your jawline shows can change. A healthy level of body fat, good posture, and the right beard and haircut make the biggest difference. There is little good evidence that mewing or jaw exercisers reshape an adult’s jaw.",
     body: (
@@ -244,7 +244,7 @@ export const articles: Article[] = [
     metaTitle: "Looksmaxing Coach Cost in India",
     description: "What Acenshun’s looksmaxing courses and calls cost, what changes the price of coaching, and what to ask before you pay any coach.",
     date: "2026-12-24",
-    approved: false,
+    approved: true,
     shortAnswer: `There is no standard price, because coaches offer very different things. At Acenshun, a 30-minute call with our team costs ${formatINR(prices.teamCall.amount)}, and a private 30-minute consultation with Pragy Gurjar costs ${formatINR(prices.consultation.amount)}. Personal coaching depends on the plan, and we share its price after you apply.`,
     body: (
       <>
