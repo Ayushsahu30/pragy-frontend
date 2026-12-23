@@ -39,8 +39,12 @@ const examples: { title: string; image: string; alt: string; card: string; muted
 export default function Hero() {
   return (
     <section aria-labelledby="hero-title" className="px-6 pb-20 pt-12 md:pb-26 md:pt-18">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-16 gap-y-12">
-        <div className="flex min-w-0 flex-[1.1_1_380px] flex-col items-start gap-6">
+      {/*
+        Phones and tablets: title, first paragraph, buttons, photo cards, then the rest of the text (the text's own
+        box disappears with "contents", so the cards can sit in the middle of it). Laptops: text left, cards right.
+      */}
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 lg:flex-row lg:items-center lg:gap-16">
+        <div className="contents min-w-0 flex-[1.1_1_380px] flex-col items-start gap-6 lg:flex">
           <SectionLabel large>{site.name}</SectionLabel>
           <h1
             id="hero-title"
@@ -52,7 +56,7 @@ export default function Hero() {
             Acenshun was founded by {site.fullName}. We help people improve their overall appearance through a
             structured, personalised approach to maximising your looks.
           </p>
-          {/* Phones: right after the first paragraph, so they show without scrolling. Laptops: below the text. */}
+          {/* Laptops: the buttons go below the text. */}
           <div className="mt-2 flex flex-wrap gap-3 lg:order-last">
             <ButtonLink href="#courses" variant="dark">
               Explore Courses
@@ -61,18 +65,18 @@ export default function Hero() {
               Work With Us
             </ButtonLink>
           </div>
-          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
+          <p className="order-2 m-0 max-w-[560px] text-[19px] text-ink-soft lg:order-none">
             Our approach covers every major aspect of your appearance, including facial aesthetics, physique, skin
             health, hair, grooming, posture, and personal style.
           </p>
-          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
+          <p className="order-2 m-0 max-w-[560px] text-[19px] text-ink-soft lg:order-none">
             We start by identifying the areas with the greatest potential for improvement, then build a personalised
             strategy to help you work on them systematically. From understanding what needs attention to implementing
             the right changes, we guide you through the process of improving your appearance.
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
+        <div className="order-1 my-4 flex w-full min-w-0 flex-col gap-3.5 lg:order-none lg:my-0 lg:w-auto lg:flex-[1_1_380px]">
           <p className="m-0 text-[15px] font-semibold">What we work on: a complete approach to improving your appearance.</p>
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-3.5">
             {examples.map((example) => (
