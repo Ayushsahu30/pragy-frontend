@@ -8,12 +8,23 @@ export function formatINR(amount: number): string {
   return `₹${inr.format(amount)}`;
 }
 
-/** Price with its GST note, e.g. "₹999 + GST" or "₹2,600 (approx.) / month". */
-export function formatPrice(price: Price): string {
-  const amount = `${formatINR(price.amount)}${price.approx ? " (approx.)" : ""}`;
-  const gst = price.gst === "extra" ? " + GST" : "";
-  return `${amount}${gst}${price.period ? " / month" : ""}`;
+/** The big number of a price: "₹799", or "$29" when it is charged in dollars. */
+export const priceNumber = (price: Price) => (price.usd ? `$${price.usd}` : formatINR(price.amount));
+
+/** What follows the number, e.g. "for 30 days", "+ GST", "/ month (about ₹2,600)". */
+export function priceNote(price: Price): string {
+  return [
+    price.gst === "extra" && "+ GST",
+    price.period === "month" ? "/ month" : price.period && `for ${price.period}`,
+    price.usd && `(about ${formatINR(price.amount)})`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
+
+/** A price in a sentence, without brackets of its own: "₹799 for 30 days" or "$29 / month, about ₹2,600". */
+export const formatPrice = (price: Price) =>
+  `${priceNumber(price)} ${priceNote({ ...price, usd: undefined })}`.trim() + (price.usd ? `, about ${formatINR(price.amount)}` : "");
 
 /** Shows `value`, or a visible "[placeholder]" while the client has not sent it. */
 export function orPlaceholder(value: string, placeholder: string): string {

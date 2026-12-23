@@ -1,8 +1,8 @@
 import type { Price } from "@/content/prices";
-import { formatINR } from "@/lib/format";
+import { priceNote, priceNumber } from "@/lib/format";
 
 /**
- * A big price with its small notes next to it, e.g. "₹2,600 (approx.) / month"
+ * A big price with its small notes next to it, e.g. "$29 / month (about ₹2,600)"
  * or "₹999 + GST". `size` is the big number's text size class.
  */
 export default function PriceTag({
@@ -14,12 +14,10 @@ export default function PriceTag({
   size?: string;
   noteClass?: string;
 }) {
-  const notes = [price.approx && "(approx.)", price.gst === "extra" && "+ GST", price.period && "/ month"]
-    .filter(Boolean)
-    .join(" ");
+  const notes = priceNote(price);
   return (
     <span className="flex flex-wrap items-end gap-x-2 gap-y-1">
-      <span className={`font-serif ${size} font-medium leading-none`}>{formatINR(price.amount)}</span>
+      <span className={`font-serif ${size} font-medium leading-none`}>{priceNumber(price)}</span>
       {notes && <span className={`pb-1.5 text-base ${noteClass}`}>{notes}</span>}
     </span>
   );

@@ -126,6 +126,8 @@ export default function Results() {
         ))}
       </ul>
 
+      <p className="m-0 text-sm text-ink-soft">Results vary from person to person and are not guaranteed.</p>
+
       <a
         href={site.instagram.url}
         target="_blank"

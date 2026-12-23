@@ -18,26 +18,26 @@
 export type Price = {
   amount: number;
   gst?: "extra" | "included";
-  /** Shown as "(approx.)": the rupee amount is approximate (charged in another currency). */
-  approx?: boolean;
-  /** Paid every month (a subscription): shown as "/ month". */
-  period?: "month";
+  /** Charged in dollars: shown first, with the rupee amount as "about ₹2,600". */
+  usd?: number;
+  /** "month" = renews every month ("/ month"); "30 days" = one payment, no renewal ("for 30 days"). */
+  period?: "month" | "30 days";
 };
+
+/** What Skool charges for the video course and community, in US dollars a month. */
+export const skoolPriceUsd = 29;
 
 export const prices = {
   webinar: { amount: 250 },
-  pdfCourse: { amount: 799, period: "month" }, // 30 days of access
-  // Charged by Skool: $29 a month (set 11 Dec 2026). Shown as about ₹2,600.
-  videoCourse: { amount: 2600, approx: true, period: "month" },
+  pdfCourse: { amount: 799, period: "30 days" }, // paid once, does not renew
+  // Charged by Skool: $29 a month (set 11 Dec 2026). ₹2,600 is only a guide.
+  videoCourse: { amount: 2600, usd: skoolPriceUsd, period: "month" },
   teamCall: { amount: 999 },
   consultation: { amount: 4499 },
 } satisfies Record<string, Price>;
 
 /** Value of the Skool community bonus that comes with every PT plan. */
 export const skoolBonusValuePerMonth = 2600;
-
-/** What Skool charges for the video course and community, in US dollars a month. */
-export const skoolPriceUsd = 29;
 
 export type PlanDuration = "1m" | "3m" | "6m";
 

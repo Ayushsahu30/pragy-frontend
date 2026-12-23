@@ -12,7 +12,7 @@ export const site = {
   /** Short line under the tagline in the footer. */
   motto: "Education. Structure. Consistency.",
   description:
-    "Acenshun, founded by Pragy Gurjar: a structured approach to maximizing your looks. Physique, facial aesthetics, skin, hair, grooming, nutrition, posture and style.",
+    "Acenshun, founded by Pragy Gurjar: a structured approach to maximising your looks. Physique, facial aesthetics, skin, hair, grooming, nutrition, posture and style.",
 
   /** The founder's first name as shown on the site. */
   trainerName: "Pragy",
@@ -29,7 +29,7 @@ export const site = {
 
   /** Numbers shown in the hero. Empty ones are hidden. */
   stats: {
-    followers: "172K+",
+    followers: "175K+",
     clientsCoached: "150+",
     /** Hidden while empty (removed at Ayush's request, 1 Dec 2026). */
     countries: "",

@@ -50,16 +50,7 @@ export default function Hero() {
           </h1>
           <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
             Acenshun was founded by {site.fullName}. We help people improve their overall appearance through a
-            structured, personalized approach to maximizing your looks.
-          </p>
-          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
-            Our approach covers every major aspect of your appearance, including facial aesthetics, physique, skin
-            health, hair, grooming, posture, and personal style.
-          </p>
-          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
-            We start by identifying the areas with the greatest potential for improvement, then build a personalized
-            strategy to help you work on them systematically. From understanding what needs attention to implementing
-            the right changes, we guide you through the process of improving your appearance.
+            structured, personalised approach to maximising your looks.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <ButtonLink href="#courses" variant="dark">
@@ -69,6 +60,15 @@ export default function Hero() {
               Work With Us
             </ButtonLink>
           </div>
+          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
+            Our approach covers every major aspect of your appearance, including facial aesthetics, physique, skin
+            health, hair, grooming, posture, and personal style.
+          </p>
+          <p className="m-0 max-w-[560px] text-[19px] text-ink-soft">
+            We start by identifying the areas with the greatest potential for improvement, then build a personalised
+            strategy to help you work on them systematically. From understanding what needs attention to implementing
+            the right changes, we guide you through the process of improving your appearance.
+          </p>
         </div>
 
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">

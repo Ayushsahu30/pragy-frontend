@@ -36,6 +36,19 @@ export default function ProductPage({ product, buyBox }: { product: Product; buy
               ))}
             </ul>
           </div>
+
+          {product.topics && (
+            <div className="flex w-full flex-col gap-4 border-t border-sand pt-6">
+              <h2 className="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-ink-soft">What it covers</h2>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {product.topics.map((topic) => (
+                  <li key={topic} className="rounded-full border border-line bg-cream px-4 py-2 text-[15px] font-semibold text-ink">
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <aside

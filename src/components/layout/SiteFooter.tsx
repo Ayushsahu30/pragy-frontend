@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { InstagramIcon, ShieldIcon, YouTubeIcon } from "@/components/icons";
+import { ChatIcon, InstagramIcon, ShieldIcon, YouTubeIcon } from "@/components/icons";
 import { legalLinks, site } from "@/content/site";
 import BrandLogo from "@/components/BrandLogo";
 import { CookieSettingsButton } from "@/components/tracking/ConsentBanner";
@@ -38,6 +38,15 @@ export default function SiteFooter() {
               className={`inline-flex w-fit items-center gap-2 rounded py-2 text-[15px] font-medium text-white no-underline hover:text-peach ${focus}`}
             >
               {site.supportEmail}
+            </a>
+            <a
+              href={`https://wa.me/${site.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex w-fit items-center gap-2 rounded py-2 text-[15px] font-medium text-white no-underline hover:text-peach ${focus}`}
+            >
+              <ChatIcon />
+              WhatsApp: +{site.whatsappNumber.replace(/^(91)(\d{5})(\d{5})$/, "$1 $2 $3")}
             </a>
           </div>
           <nav aria-label="Legal">

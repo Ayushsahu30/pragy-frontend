@@ -11,6 +11,8 @@ export type Product = {
   intro: string;
   includesTitle: string;
   includes: string[];
+  /** What the course covers, shown on its page and on the home page card. */
+  topics?: string[];
   price: Price;
   priceLabel: string;
   priceNotes: string[];
@@ -52,7 +54,7 @@ export const products = {
     metaTitle: "The Acenshun Guidebook",
     eyebrow: "01 — Reading course",
     title: "The Acenshun Guidebook",
-    intro: "A practical introduction to our approach to maximizing your looks.",
+    intro: "A practical introduction to our approach to maximising your looks.",
     includesTitle: "What you get",
     includes: [
       "Structured educational guide",
@@ -60,9 +62,23 @@ export const products = {
       "Read inside your private course dashboard",
       "30-day access",
     ],
+    // The modules of the Guidebook (Admin → PDF course). Change this list when the modules change.
+    topics: [
+      "Eye area",
+      "Skin",
+      "Jawline",
+      "Facial proportions and profile",
+      "Facial symmetry and muscle balance",
+      "Nose",
+      "Facial fat, hollow cheeks and debloating",
+    ],
     price: prices.pdfCourse,
     priceLabel: "The Acenshun Guidebook",
-    priceNotes: ["Course access is unlocked in your private dashboard after successful payment.", "Non-refundable."],
+    priceNotes: [
+      "One payment for 30 days. It does not renew.",
+      "Course access is unlocked in your private dashboard after successful payment.",
+      "Non-refundable.",
+    ],
     cta: { label: "Get the Guidebook", href: buyHref },
   },
 
@@ -78,6 +94,25 @@ export const products = {
       "Access to our Skool community",
       "Member-only resources and extras",
       "Learn at your own pace",
+    ],
+    // From the modules on Skool. The medicine, peptide and compound lessons are left out on purpose:
+    // payment and ad platforms are strict about them on a public page.
+    topics: [
+      "Facial ratios and tracking progress",
+      "Skincare routine and sunscreen",
+      "Hair and beard",
+      "Grooming and hygiene",
+      "Eye area and dark circles",
+      "Nose, cheekbones and midface",
+      "Jawline",
+      "Lips, teeth and gums",
+      "Forward growth",
+      "Posture and height",
+      "Hormones, sleep and recovery",
+      "Fat loss",
+      "Muscle building and workouts",
+      "Lighting",
+      "Voice, fragrance and presence",
     ],
     price: prices.videoCourse,
     priceLabel: "The Complete Experience",

@@ -1,7 +1,7 @@
 import { PlusIcon } from "@/components/icons";
 import { Section, sectionTitleClass, SectionLabel } from "@/components/ui";
 import { prices } from "@/content/prices";
-import { formatINR, formatPrice } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 
 const team = formatINR(prices.teamCall.amount);
 
@@ -20,7 +20,7 @@ const questions = [
   },
   {
     q: "Can I get a refund on anything else?",
-    a: "No. Only the discovery session is refundable. Courses, the private consultation and coaching plans are non-refundable. A webinar is refunded only if it is cancelled.",
+    a: "No. Only the discovery session is refundable. Courses, the private consultation and coaching plans are non-refundable.",
   },
   {
     q: "Can you help with both weight loss and muscle gain?",
@@ -28,11 +28,11 @@ const questions = [
   },
   {
     q: "How long do I get access to The Acenshun Guidebook?",
-    a: "The Acenshun Guidebook comes with 30 days of access.",
+    a: "The Acenshun Guidebook comes with 30 days of access. It is one payment and does not renew.",
   },
   {
-    q: `What is included in the video course (${formatPrice(prices.videoCourse)})?`,
-    a: "The complete video course, access to the Skool community and additional member resources.",
+    q: "What is included in the video course?",
+    a: `The complete video course, access to the Skool community and additional member resources. It costs $${prices.videoCourse.usd} a month (about ${formatINR(prices.videoCourse.amount)}), paid on Skool.`,
   },
   {
     q: "Do I need personal coaching to improve my appearance?",
