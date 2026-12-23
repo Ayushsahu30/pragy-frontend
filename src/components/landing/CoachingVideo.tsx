@@ -66,8 +66,8 @@ export default function CoachingVideo() {
         onPlaying={() => setPreviewOn(true)}
         className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${previewOn ? "" : "opacity-0"}`}
       />
-      {/* Just under his chin, see-through so he stays visible. */}
-      <span className="absolute left-1/2 top-[57%] flex h-18 w-18 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-peach/60 text-ink backdrop-blur-[2px] transition group-hover:scale-105 group-hover:bg-peach/80">
+      {/* Exact center of the box, see-through so he stays visible. */}
+      <span className="absolute left-1/2 top-1/2 flex h-18 w-18 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-peach/60 text-ink backdrop-blur-[2px] transition group-hover:scale-105 group-hover:bg-peach/80">
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5v14l11-7z" />
         </svg>
