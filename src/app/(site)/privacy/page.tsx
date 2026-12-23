@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   const email = orPlaceholder(site.supportEmail, "Support email");
 
   return (
-    <LegalPage title="Privacy Policy" updated={site.legalUpdated}>
+    <LegalPage title="Privacy Policy" updated="24 December 2026">
       <p>
         This policy explains what personal data {site.name}, run by {business} (“we”, “us”), collects through this website, why we collect
         it, and how you can control it.
@@ -59,9 +59,9 @@ export default function PrivacyPage() {
 
       <h2>Who we share it with</h2>
       <p>
-        Only with the services that run this website: payment processing (Razorpay), call booking (Cal.com and Google
-        Calendar), email delivery (Resend), sign-in (Google), hosting (Vercel and Railway), analytics and advertising
-        (Google Analytics and Meta). We do not sell your data.
+        Only with trusted service providers that help us run this website, such as payments, call booking, email,
+        sign-in, hosting, analytics and advertising, and only what each of them needs for that work. We do not sell
+        your data.
       </p>
 
       <h2>How long we keep it</h2>
