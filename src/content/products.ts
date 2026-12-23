@@ -11,7 +11,7 @@ export type Product = {
   intro: string;
   includesTitle: string;
   includes: string[];
-  /** What the course covers, shown on its page and on the home page card. */
+  /** What the course covers, shown on its own page (not on the home page). */
   topics?: string[];
   price: Price;
   priceLabel: string;
