@@ -253,7 +253,14 @@ function BookingsContent() {
                   <td className={adminUi.td}>{callNames[b.productSlug]}</td>
                   <td className={`${adminUi.td} min-w-[220px]`}>
                     <Link
-                      href={`/admin/access?email=${encodeURIComponent(b.user.email)}`}
+                      href="/admin/access"
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem("admin-access-email", b.user.email);
+                        } catch {
+                          // sessionStorage unavailable; the page just won't pre-fill.
+                        }
+                      }}
                       className="block font-semibold text-ink underline decoration-line underline-offset-4"
                     >
                       {b.user.name ?? b.user.email}

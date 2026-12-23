@@ -75,8 +75,12 @@ export default function Dashboard() {
   const firstName = (user.name ?? "").trim().split(/\s+/)[0] || "there";
 
   async function logOut() {
-    await signOut();
-    router.replace("/");
+    try {
+      await signOut(); // does a full page reload on success
+    } catch {
+      // Logout didn't reach the server; reload so the page shows the real state.
+      if (typeof window !== "undefined") window.location.reload();
+    }
   }
 
   return (

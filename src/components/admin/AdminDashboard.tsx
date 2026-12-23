@@ -197,7 +197,14 @@ function OverviewContent() {
                 <tr key={u.id} className="border-b border-line last:border-0">
                   <td className={`${adminUi.td} font-semibold`}>
                     <Link
-                      href={`/admin/access?email=${encodeURIComponent(u.email)}`}
+                      href="/admin/access"
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem("admin-access-email", u.email);
+                        } catch {
+                          // sessionStorage unavailable; the page just won't pre-fill.
+                        }
+                      }}
                       className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
                     >
                       {u.name ?? <span className="font-normal text-ink-soft">Not given</span>}

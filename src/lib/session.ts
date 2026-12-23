@@ -40,9 +40,25 @@ export function setSignedIn(user: PublicUser) {
 export async function signOut() {
   try {
     await authApi.logout();
-  } finally {
-    setState({ status: "signed-out" });
+  } catch (error) {
+    // A network or server error may leave the session alive. Only a "no session"
+    // reply is a confirmed logout; otherwise keep the session and let the caller
+    // know, so we never show a false "logged out".
+    const confirmed =
+      error instanceof ApiError &&
+      (error.code === "NOT_SIGNED_IN" || error.code === "SIGNED_IN_ELSEWHERE");
+    if (!confirmed) throw error;
   }
+  // Full page load, so no in-memory data from the previous user survives on a
+  // shared device (dashboard, receipt, vault, course reader, login form…). A
+  // client-side router push would keep that data in memory, so the hard reload
+  // is intentional here.
+  if (typeof window !== "undefined") {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+    return;
+  }
+  setState({ status: "signed-out" });
 }
 
 /** Current login state. Checks with the backend once per page load. */

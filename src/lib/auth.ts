@@ -94,6 +94,15 @@ export const googleErrors: Record<string, string> = {
  * allowed, so a link like /login?next=https://evil.example can't redirect away.
  */
 export function safeNext(next: string | null | undefined, fallback = "/dashboard"): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  if (
+    !next ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    // Reject control characters (tab, newline, …) that the browser's URL parser
+    // strips, which could turn "/<tab>/evil.com" into another origin.
+    /[\u0000-\u001f\u007f]/.test(next)
+  )
+    return fallback;
   return next;
 }

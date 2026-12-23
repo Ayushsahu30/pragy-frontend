@@ -1,17 +1,24 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
 import { type AdminWebinar, formatIstDateTime, manageApi, type Member, productOptions } from "@/lib/admin";
 import { formatPaise } from "@/lib/payments";
 
-/** Opens the person in ?email=... (from a name in the users list). */
+/**
+ * Opens the person handed over from the users/bookings list. The email is
+ * passed in sessionStorage (not the URL), so it never reaches analytics, the
+ * browser history or server logs.
+ */
 function EmailFromAddress({ onEmail }: { onEmail: (email: string) => void }) {
-  const email = useSearchParams().get("email");
   useEffect(() => {
-    if (email) onEmail(email.trim().toLowerCase());
-  }, [email, onEmail]);
+    if (typeof window === "undefined") return;
+    const stored = window.sessionStorage.getItem("admin-access-email");
+    if (stored) {
+      window.sessionStorage.removeItem("admin-access-email");
+      onEmail(stored.trim().toLowerCase());
+    }
+  }, [onEmail]);
   return null;
 }
 
