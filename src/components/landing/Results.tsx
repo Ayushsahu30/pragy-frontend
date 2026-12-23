@@ -14,13 +14,13 @@ const clients: Client[] = [
   },
   {
     name: "Jegtej",
-    areas: [],
+    areas: ["Skin quality", "Face bloating", "Angularity"],
     before: "/images/result-jegtej-before.jpg",
     after: "/images/result-jegtej-after.jpg",
   },
   {
     name: "Assam",
-    areas: [],
+    areas: ["Grooming", "Skin quality", "Bloating", "Muscle mass"],
     before: "/images/result-assam-before.jpg",
     after: "/images/result-assam-after.jpg",
   },
@@ -104,10 +104,22 @@ export default function Results() {
                 className="h-[180px] rounded-2xl"
               />
             </div>
-            <div className="min-w-0 flex-[1_1_200px]">
+            <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-3">
               <h3 className="m-0 font-serif text-[30px] font-medium leading-[1.1]">{client.name}</h3>
               {client.areas.length > 0 && (
-                <span className="text-sm font-semibold text-rust">Areas worked on: {client.areas.join(" · ")}</span>
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm font-semibold text-rust">Areas worked on</span>
+                  <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                    {client.areas.map((area) => (
+                      <li
+                        key={area}
+                        className="rounded-full border border-line bg-cream px-3 py-1.5 text-sm font-semibold text-ink"
+                      >
+                        {area}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           </li>
