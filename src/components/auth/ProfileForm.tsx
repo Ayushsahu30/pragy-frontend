@@ -9,6 +9,12 @@ import { setSignedIn } from "@/lib/session";
 const fieldClass =
   "h-[52px] w-full rounded-[14px] border border-field bg-white px-4 font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rust";
 
+/** "India +91": the text of a country in the list, also used to size the box. */
+function countryLabel(iso: string) {
+  const c = countries.find((x) => x.iso === iso);
+  return c ? `${c.name} +${c.dial}` : "Other (type full number)";
+}
+
 /**
  * Name, phone and marketing consent. Used on the first-login step (/welcome)
  * and in the dashboard's Profile section.
@@ -74,20 +80,26 @@ export default function ProfileForm({
         <label htmlFor={`${id}-phone`} className="text-sm font-semibold">
           Phone number
         </label>
-        <div className="flex gap-2">
-          <select
-            aria-label="Country code"
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-            className={`${fieldClass} w-[42%] max-w-[190px] flex-none cursor-pointer pr-2`}
-          >
-            {countries.map((c) => (
-              <option key={c.iso} value={c.iso}>
-                {c.name} +{c.dial}
-              </option>
-            ))}
-            <option value={OTHER_COUNTRY}>Other (type full number)</option>
-          </select>
+        {/* The country box is as wide as the chosen country; a long one moves the number to the next line on phones. */}
+        <div className="flex flex-wrap gap-2">
+          <div className="relative h-[52px] max-w-full flex-none">
+            <span aria-hidden="true" className="invisible block whitespace-nowrap pl-[21px] pr-10 text-[15px]">
+              {countryLabel(country)}
+            </span>
+            <select
+              aria-label="Country code"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              className={`${fieldClass} absolute inset-0 cursor-pointer pr-2`}
+            >
+              {countries.map((c) => (
+                <option key={c.iso} value={c.iso}>
+                  {countryLabel(c.iso)}
+                </option>
+              ))}
+              <option value={OTHER_COUNTRY}>{countryLabel(OTHER_COUNTRY)}</option>
+            </select>
+          </div>
           <input
             id={`${id}-phone`}
             type="tel"
@@ -98,7 +110,7 @@ export default function ProfileForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             aria-describedby={`${id}-phone-hint`}
-            className={`${fieldClass} min-w-0`}
+            className={`${fieldClass} min-w-0 flex-[1_1_124px]`}
           />
         </div>
         <span id={`${id}-phone-hint`} className="text-[13px] text-ink-soft">

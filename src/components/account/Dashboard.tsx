@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import LockedProducts from "@/components/account/LockedProducts";
-import MyCalls, { BookCalls, callsToBook, useMyCalls } from "@/components/account/MyCalls";
+import MyCalls, { BookCalls, callsToBook, hasBookedCall, useMyCalls } from "@/components/account/MyCalls";
 import MyCourses from "@/components/account/MyCourses";
 import MyPayments from "@/components/account/MyPayments";
 import MyVault from "@/components/account/MyVault";
@@ -32,8 +32,8 @@ const sectionTitle = "m-0 font-serif text-[clamp(32px,3.4vw,40px)] font-medium l
 const card = "rounded-3xl border border-line bg-white p-6";
 
 /**
- * "My account": what the user owns, badges, their upcoming webinar (only if any), courses, vault, calls,
- * payments and profile. Calls are added in Phase 7.
+ * "My account": first what the user has (webinar seat, coaching, courses, vault, calls, payments),
+ * then what they can still buy (book a call, unlock more), then their profile.
  */
 export default function Dashboard() {
   const router = useRouter();
@@ -69,9 +69,16 @@ export default function Dashboard() {
   const nav = [
     ...navItems.slice(0, 1),
     ...(coachingPlan ? [{ href: "#coaching", label: "My coaching" }] : []),
+    ...navItems.slice(1, -1),
     ...(canBook ? [{ href: "#book-call", label: "Book a call" }] : []),
-    ...navItems.slice(1),
+    ...navItems.slice(-1),
   ];
+  // "Start here" is only for people who have no course, coaching or call yet (a webinar seat doesn't count).
+  const isNew =
+    overview !== null &&
+    calls.calls !== null &&
+    !overview.products.some((p) => p.slug !== "webinar") &&
+    !hasBookedCall(calls.calls);
   const firstName = (user.name ?? "").trim().split(/\s+/)[0] || "there";
 
   async function logOut() {
@@ -160,24 +167,26 @@ export default function Dashboard() {
 
         <WebinarSpot />
 
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-ink p-6 text-white">
-          <div>
-            <Eyebrow className="text-peach">Start here</Eyebrow>
-            <h2 className="m-0 mb-1 mt-1 font-serif text-[30px] font-medium leading-[1.1]">Not sure where to begin?</h2>
-            <p className="m-0 text-[15px] text-[#e9e1d8]">
-              Book the {formatINR(prices.teamCall.amount)} discovery session, refunded if you don&apos;t join a programme, or browse
-              the courses.
-            </p>
+        {isNew && (
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-ink p-6 text-white">
+            <div>
+              <Eyebrow className="text-peach">Start here</Eyebrow>
+              <h2 className="m-0 mb-1 mt-1 font-serif text-[30px] font-medium leading-[1.1]">Not sure where to begin?</h2>
+              <p className="m-0 text-[15px] text-[#e9e1d8]">
+                Book the {formatINR(prices.teamCall.amount)} discovery session, refunded if you don&apos;t join a programme, or browse
+                the courses.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/team-call" className={buttonClass("peach", "min-h-[50px] px-5")}>
+                Book {formatINR(prices.teamCall.amount)} call
+              </Link>
+              <Link href="/#courses" className={buttonClass("outlineLight", "min-h-[50px] px-5")}>
+                Browse courses
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link href="/team-call" className={buttonClass("peach", "min-h-[50px] px-5")}>
-              Book {formatINR(prices.teamCall.amount)} call
-            </Link>
-            <Link href="/#courses" className={buttonClass("outlineLight", "min-h-[50px] px-5")}>
-              Browse courses
-            </Link>
-          </div>
-        </div>
+        )}
 
         {coachingPlan && (
           <section id="coaching" aria-labelledby="dash-coaching" className="flex scroll-mt-6 flex-col gap-4">
@@ -208,11 +217,15 @@ export default function Dashboard() {
           </section>
         )}
 
-        <BookCalls state={calls} sectionTitle={sectionTitle} />
-
         <MyCourses sectionTitle={sectionTitle} />
 
         <MyVault sectionTitle={sectionTitle} isMember={(overview?.stats.activeCourses ?? 0) > 0} />
+
+        <MyCalls state={calls} sectionTitle={sectionTitle} email={user.email} />
+
+        <MyPayments sectionTitle={sectionTitle} />
+
+        <BookCalls state={calls} sectionTitle={sectionTitle} />
 
         {overview && (
           <LockedProducts
@@ -226,10 +239,6 @@ export default function Dashboard() {
             }
           />
         )}
-
-        <MyCalls state={calls} sectionTitle={sectionTitle} email={user.email} />
-
-        <MyPayments sectionTitle={sectionTitle} />
 
         <section id="profile" aria-labelledby="dash-profile" className="flex scroll-mt-6 flex-col gap-4">
           <h2 id="dash-profile" className={sectionTitle}>

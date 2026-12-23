@@ -47,6 +47,9 @@ export function useMyCalls(enabled: boolean): MyCallsState {
   return { ...loaded, refresh: () => setReload((n) => n + 1) };
 }
 
+/** True when the user has a call that isn't cancelled (coming up or done). */
+export const hasBookedCall = (calls: MyCall[]) => calls.some((c) => !isCancelled(c));
+
 /** The calls the user can still book (not booked, or booked and cancelled). */
 export function callsToBook(calls: MyCall[] | null): CallProduct[] {
   if (!calls) return [];
