@@ -13,7 +13,7 @@ const clients: Client[] = [
     after: "/images/result-gaurav-after.jpg",
   },
   {
-    name: "Jegtej",
+    name: "Jagtej",
     areas: ["Skin quality", "Face bloating", "Angularity"],
     before: "/images/result-jegtej-before.jpg",
     after: "/images/result-jegtej-after.jpg",
