@@ -151,6 +151,26 @@ export type PromoInput = {
   note: string;
 };
 
+export type SkoolAccess = "NOT_GIVEN" | "GIVEN" | "REVOKED";
+
+export const skoolAccessLabel: Record<SkoolAccess, string> = {
+  NOT_GIVEN: "Skool access not given",
+  GIVEN: "Skool access given",
+  REVOKED: "Skool access revoked",
+};
+
+/** Someone with personal coaching: their last package (endsAt null = no end) and Skool access. */
+export type CoachingClient = {
+  userId: string;
+  skoolAccess: SkoolAccess;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  product: string;
+  endsAt: string | null;
+  ended: boolean;
+};
+
 export type Member = {
   id: string;
   email: string;
@@ -370,6 +390,9 @@ export const manageApi = {
       "/admin/access",
       json("POST", { ...input, webinarId: input.product === "webinar" ? input.webinarId : undefined }),
     ),
+  coachingClients: () => call<{ people: CoachingClient[] }>("/admin/coaching-clients"),
+  setSkoolAccess: (userId: string, skoolAccess: SkoolAccess) =>
+    call<{ userId: string }>(`/admin/coaching-clients/${encodeURIComponent(userId)}`, json("PATCH", { skoolAccess })),
   endAccess: (id: string) => call<{ id: string }>(`/admin/access/${encodeURIComponent(id)}/end`, json("POST")),
 
   audit: (page: number) =>

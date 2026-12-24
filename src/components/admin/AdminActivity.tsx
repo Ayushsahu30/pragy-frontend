@@ -9,6 +9,8 @@ import {
   leadStatusLabel,
   manageApi,
   productLabel,
+  type SkoolAccess,
+  skoolAccessLabel,
 } from "@/lib/admin";
 import { formatPaise } from "@/lib/payments";
 
@@ -22,6 +24,8 @@ function describe(e: AuditEntry): string {
       return `Gave ${productLabel(String(d.product))} to ${d.email}${d.newAccount ? " (new account)" : ""}: ${d.note}`;
     case "access.end":
       return `Ended ${productLabel(String(d.product))} for ${d.email}`;
+    case "skool.access":
+      return `Set ${d.email} to “${skoolAccessLabel[d.skoolAccess as SkoolAccess] ?? d.skoolAccess}”`;
     case "promo.create":
       return `Created code ${d.code}`;
     case "promo.enable":
