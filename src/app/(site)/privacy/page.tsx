@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           and email if you sign in with Google.
         </li>
         <li>
-          <strong>Personal training applications:</strong> your name, age, email, height and weight.
+          <strong>Personal training applications:</strong> your name, age, email, phone number, height and weight.
         </li>
         <li>
           <strong>Purchases and bookings:</strong> what you bought, when, and the time of any call you booked.

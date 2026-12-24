@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { Fragment, useId, useRef, useState, type FormEvent } from "react";
 import { ChatIcon, CloseIcon } from "@/components/icons";
+import PhoneField, { readPhone } from "@/components/PhoneField";
 import { buttonClass } from "@/components/ui";
+import { phoneProblem } from "@/content/countries";
 import { site } from "@/content/site";
 import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
@@ -36,12 +38,15 @@ const fieldClass =
  * "Apply for personal training" button and the form it opens.
  * On submit, the application is saved in the backend (so the team has it even
  * if the WhatsApp message is never sent), then WhatsApp opens on the team's
- * number with the message filled in. Logged-in users get name and email filled in.
+ * number with the message filled in. Logged-in users get name, email and phone filled in.
  */
 export default function PtApplyButton({ className = "" }: { className?: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Goes up after each application, which starts the form afresh. */
+  const [round, setRound] = useState(0);
   const id = useId();
   const session = useSession();
   const user = session.status === "signed-in" ? session.user : null;
@@ -49,6 +54,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
 
   function open() {
     setError("");
+    setPhoneError("");
     dialogRef.current?.showModal();
   }
 
@@ -71,6 +77,15 @@ export default function PtApplyButton({ className = "" }: { className?: string }
       improve: data.getAll("improve").map(String),
     };
 
+    const phone = readPhone(form);
+    const problem = phoneProblem(phone);
+    setError("");
+    setPhoneError(problem ?? "");
+    if (problem) {
+      form.querySelector<HTMLInputElement>("[name=phone]")?.focus();
+      return;
+    }
+
     if (application.improve.length === 0) {
       setError("Please choose at least one thing you want to improve.");
       return;
@@ -92,6 +107,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
         name: application.name,
         age: Number(application.age),
         email: application.email,
+        phone,
         heightCm: Number(application.height),
         weightKg: Number(application.weight),
         improve: application.improve,
@@ -113,7 +129,7 @@ export default function PtApplyButton({ className = "" }: { className?: string }
     track("whatsapp_click", { context: "coaching" });
     if (tab) tab.location.href = url;
     else window.location.href = url;
-    form.reset();
+    setRound((r) => r + 1);
     close();
   }
 
@@ -164,26 +180,36 @@ export default function PtApplyButton({ className = "" }: { className?: string }
             </button>
           </div>
 
-          <form key={user?.id ?? "guest"} onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+          <form key={`${user?.id ?? "guest"}-${round}`} onSubmit={handleSubmit} className="flex flex-col gap-3.5">
             {fields.map((field) => (
-              <div key={field.name} className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-${field.name}`} className="text-sm font-semibold">
-                  {field.label}
-                  {field.suffix && <span className="font-normal text-ink-soft"> ({field.suffix})</span>}
-                </label>
-                <input
-                  id={`${id}-${field.name}`}
-                  name={field.name}
-                  type={field.type}
-                  required
-                  autoComplete={field.autoComplete}
-                  defaultValue={prefill[field.name] || undefined}
-                  inputMode={field.inputMode}
-                  min={field.min}
-                  max={field.max}
-                  className={fieldClass}
-                />
-              </div>
+              <Fragment key={field.name}>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={`${id}-${field.name}`} className="text-sm font-semibold">
+                    {field.label}
+                    {field.suffix && <span className="font-normal text-ink-soft"> ({field.suffix})</span>}
+                  </label>
+                  <input
+                    id={`${id}-${field.name}`}
+                    name={field.name}
+                    type={field.type}
+                    required
+                    autoComplete={field.autoComplete}
+                    defaultValue={prefill[field.name] || undefined}
+                    inputMode={field.inputMode}
+                    min={field.min}
+                    max={field.max}
+                    className={fieldClass}
+                  />
+                </div>
+                {field.name === "email" && (
+                  <PhoneField
+                    label="WhatsApp number"
+                    hint="Our team will contact you on this number."
+                    defaultPhone={user?.phone ?? null}
+                    error={phoneError}
+                  />
+                )}
+              </Fragment>
             ))}
 
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">

@@ -18,6 +18,8 @@ export type PtApplication = {
   name: string;
   age: number;
   email: string;
+  /** With the country code, e.g. "+919876543210". */
+  phone: string;
   heightCm: number;
   weightKg: number;
   improve: string[];
