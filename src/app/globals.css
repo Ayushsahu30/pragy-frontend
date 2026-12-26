@@ -20,8 +20,15 @@
   --font-serif: var(--font-cormorant), Georgia, serif;
 }
 
+/* Height of the webinar bar at the top of the page (WebinarBar.tsx sets it while the bar shows). */
+:root {
+  --bar-h: 0px;
+}
+
 html {
   background: #ffffff;
+  /* Links to a section stop below the bar. */
+  scroll-padding-top: var(--bar-h);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -4,6 +4,7 @@
  * then says "You're in" and the bar at the top of the site stays away.
  */
 const KEY = "acn_free_seat";
+const BOOKED = "acn-free-seat-booked";
 
 /** The email used for this webinar in this browser, if any. */
 export function freeSeatEmail(webinarId: string): string | null {
@@ -21,4 +22,11 @@ export function rememberFreeSeat(webinarId: string, email: string) {
   } catch {
     // Private browsing: remembered for this page only.
   }
+  window.dispatchEvent(new Event(BOOKED));
+}
+
+/** Calls `listener` when a free seat is booked on this page. Returns how to stop. */
+export function onFreeSeatBooked(listener: () => void): () => void {
+  window.addEventListener(BOOKED, listener);
+  return () => window.removeEventListener(BOOKED, listener);
 }

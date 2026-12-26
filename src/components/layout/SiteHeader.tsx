@@ -19,7 +19,7 @@ export default function SiteHeader() {
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6 sm:pt-4">
+    <header className="sticky top-(--bar-h) z-40 px-4 pt-3 sm:px-6 sm:pt-4">
       <nav
         aria-label="Main"
         className="mx-auto flex min-h-[68px] max-w-[1200px] items-center justify-between gap-3 rounded-full border border-line bg-cream/95 py-2.5 pl-6 pr-2.5 shadow-[0_8px_24px_rgba(72,60,50,0.06)] backdrop-blur"

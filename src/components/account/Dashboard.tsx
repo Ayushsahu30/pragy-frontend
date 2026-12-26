@@ -107,8 +107,8 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cream lg:flex-row">
-      <aside className="flex flex-col gap-6 bg-ink px-6 py-6 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[280px] lg:flex-none lg:gap-8 lg:py-8">
+    <div className="flex min-h-[calc(100dvh-var(--bar-h))] flex-col bg-cream lg:flex-row">
+      <aside className="flex flex-col gap-6 bg-ink px-6 py-6 text-white lg:sticky lg:top-(--bar-h) lg:h-[calc(100dvh-var(--bar-h))] lg:w-[280px] lg:flex-none lg:gap-8 lg:py-8">
         <Link
           href="/"
           className="flex w-fit items-center rounded py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"

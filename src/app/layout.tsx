@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Suspense } from "react";
+import WebinarBar from "@/components/layout/WebinarBar";
 import ConsentBanner from "@/components/tracking/ConsentBanner";
 import GoogleAnalytics from "@/components/tracking/GoogleAnalytics";
 import Tracking from "@/components/tracking/Tracking";
@@ -50,6 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        {/* Suspense: on pages with an id in the address, the bar needs the address first. */}
+        <Suspense fallback={null}>
+          <WebinarBar />
+        </Suspense>
         {children}
         <ConsentBanner />
         <Tracking />

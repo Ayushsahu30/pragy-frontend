@@ -53,7 +53,7 @@ export default function ProductPage({ product, buyBox }: { product: Product; buy
 
         <aside
           aria-label="Price"
-          className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-[28px] border border-ink bg-white p-7 sm:p-9 lg:sticky lg:top-32"
+          className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-[28px] border border-ink bg-white p-7 sm:p-9 lg:sticky lg:top-[calc(8rem+var(--bar-h))]"
         >
           {buyBox ?? (
           <>

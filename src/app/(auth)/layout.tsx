@@ -10,7 +10,7 @@ import BrandLogo from "@/components/BrandLogo";
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
+    <div className="flex min-h-[calc(100dvh-var(--bar-h))] flex-col bg-white lg:flex-row">
       <aside className="flex flex-col gap-10 bg-ink px-6 py-5 text-white lg:w-[46%] lg:max-w-[640px] lg:justify-between lg:px-[clamp(24px,4vw,64px)] lg:py-10">
         <Link
           href="/"

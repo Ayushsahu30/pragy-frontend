@@ -218,6 +218,18 @@ export function formatIST(iso: string): string {
   return `${text} IST`;
 }
 
+/** "14 Dec, 7:00 pm IST": the short form, for phones. */
+export function formatDayIST(iso: string): string {
+  const text = new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(iso));
+  return `${text} IST`;
+}
+
 /** Paise to "₹250" or "₹1,20,000". */
 export function formatPaise(paise: number): string {
   return `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
