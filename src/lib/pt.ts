@@ -24,6 +24,7 @@ export const improveOptions = [
   "Body and fitness",
   "Posture",
   "Style",
+  "Overall appearance",
 ] as const;
 export const bodyGoals = ["Lose fat", "Build muscle", "Both", "Stay as I am"] as const;
 export const trainingOptions = ["Not yet", "1 to 3 days a week", "4 or more days"] as const;

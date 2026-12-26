@@ -218,7 +218,8 @@ function AboutStep({ onSaved }: { onSaved: (application: PtApplication, token: s
         hint="Choose one or more."
         options={improveOptions}
         type="checkbox"
-        columns="grid-cols-2 xl:grid-cols-4"
+        // Nine choices: three rows of three; on phones the last one takes the full width.
+        columns="grid-cols-2 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3"
       />
       <FormError>{error}</FormError>
       <button type="submit" disabled={busy} className={buttonClass("dark", submitClass)}>
