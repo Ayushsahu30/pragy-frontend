@@ -1,10 +1,10 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { CheckCircleIcon, ChevronDownIcon, PlusIcon } from "@/components/icons";
+import { CheckCircleIcon, PlusIcon } from "@/components/icons";
+import LessonStrip from "@/components/LessonStrip";
 import OutboundButton from "@/components/tracking/OutboundButton";
-import { ButtonLink, buttonClass } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
 import { beforeAfter } from "@/content/before-after";
-import { moreLessons, topLessons, type Lesson } from "@/content/community";
 import { communityFaqs } from "@/content/faqs";
 import { prices, skoolPriceUsd } from "@/content/prices";
 import { site } from "@/content/site";
@@ -17,7 +17,7 @@ const textClass = "m-0 max-w-[560px] text-[17px] leading-[1.55] lg:text-[19px]";
 const resultTitles = ["Body", "Face", "Hair and skin", "Style"];
 
 const included = [
-  "Pragy replies to your questions himself",
+  "Ask Pragy anything, and he will help you",
   "If your question needs more, he makes a video on it",
   "40+ lessons on skin, hair, face, body, posture, style and more",
   "A skincare routine and a workout routine to follow",
@@ -26,8 +26,8 @@ const included = [
 
 const steps = [
   { title: "Join the community", text: "Tap the button and make your Skool account." },
-  { title: "Start with Module 0", text: "Start when you want and work at your own pace. There is no rush." },
-  { title: "Ask anything", text: "Post any question. Pragy replies himself, sometimes with a full video." },
+  { title: "Start with Module 0", text: "Start when you want and work at your own pace." },
+  { title: "Ask anything", text: "Post any question. Pragy will help you, sometimes with a dedicated video." },
 ];
 
 /** Every join button on this page. Orange is used only for these, so it always means "join". */
@@ -47,19 +47,6 @@ function Band({ id, label, className = "", children }: { id?: string; label: str
   );
 }
 
-function LessonCover({ lesson, sizes }: { lesson: Lesson; sizes: string }) {
-  return (
-    <Image
-      src={`/images/lessons/${lesson.image}.jpg`}
-      alt={`Lesson: ${lesson.title}`}
-      width={960}
-      height={540}
-      sizes={sizes}
-      className="block h-auto w-full"
-    />
-  );
-}
-
 /** The Skool community page (/video-course). Its one job: get people to join on Skool. */
 export default function CommunityPage() {
   return (
@@ -69,37 +56,7 @@ export default function CommunityPage() {
       <Band id="inside" label="What’s inside" className="bg-cream">
         <h2 className={h2Class}>Everything you need, in one place.</h2>
         <p className={`${textClass} text-ink-soft`}>40+ lessons inside the community, from skincare to style.</p>
-        {/* Phones: a strip to swipe. Laptops: two rows of four. */}
-        <ul
-          aria-label="Some of the lessons"
-          tabIndex={0}
-          className="-mx-6 my-0 flex list-none snap-x scroll-px-6 gap-3 overflow-x-auto px-6 pb-1.5 pt-0 focus-visible:outline-2 focus-visible:outline-rust lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:p-0"
-        >
-          {topLessons.map((lesson) => (
-            <li key={lesson.image} className="flex-[0_0_268px] snap-start overflow-hidden rounded-2xl lg:flex-auto">
-              <LessonCover lesson={lesson} sizes="288px" />
-            </li>
-          ))}
-        </ul>
-        <details className="group text-center">
-          <summary
-            className={buttonClass(
-              "outline",
-              "w-full cursor-pointer list-none text-[17px] lg:w-auto [&::-webkit-details-marker]:hidden",
-            )}
-          >
-            <span className="group-open:hidden">See all modules</span>
-            <span className="hidden group-open:inline">Show fewer</span>
-            <ChevronDownIcon className="flex-none transition-transform group-open:rotate-180" />
-          </summary>
-          <ul aria-label="More lessons" className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 pt-4 lg:grid-cols-4 lg:gap-4 lg:pt-6">
-            {moreLessons.map((lesson) => (
-              <li key={lesson.image} className="overflow-hidden rounded-xl lg:rounded-2xl">
-                <LessonCover lesson={lesson} sizes="(min-width: 1024px) 288px, 50vw" />
-              </li>
-            ))}
-          </ul>
-        </details>
+        <LessonStrip />
         <Offer />
       </Band>
 
@@ -140,8 +97,8 @@ function Hero() {
             Become the <span className="whitespace-nowrap">best-looking</span> version of <em>yourself.</em>
           </h1>
           <p className="m-0 max-w-[560px] text-lg leading-[1.55] text-ink-soft lg:text-[21px]">
-            Join the {site.name} community. Learn how to improve your skin, hair, face, body, style and more.{" "}
-            {site.trainerName} answers your questions himself.
+            Join the {site.name} community. Learn how to improve your skin, hair, face, body, style and more. Stuck on
+            something? Just ask, and {site.trainerName} will help you.
           </p>
           <div className="flex flex-col gap-1.5 lg:flex-row lg:gap-6.5">
             <JoinButton />
@@ -221,19 +178,20 @@ function Offer() {
 function MeetPragy() {
   const photos = [
     { src: "/images/pragy-then.jpg", alt: "Pragy before his transformation", label: "Then", tag: "bg-black/70 text-white" },
-    { src: "/images/pragy-now.jpg", alt: "Pragy today", label: "Now", tag: "bg-peach text-ink" },
+    { src: "/images/pragy-now-gym.jpg", alt: "Pragy today", label: "Now", tag: "bg-peach text-ink" },
   ];
   return (
     <Band id="pragy" label="Meet Pragy" className="bg-ink text-white">
       <div className="grid items-center gap-7 lg:grid-cols-[1.1fr_1fr] lg:gap-18">
         <div className="flex flex-col gap-7 lg:gap-6.5">
           <h2 className={h2Class}>
-            I started by working on <em>myself.</em>
+            Why I started working on <em>myself.</em>
           </h2>
           <p className={`${textClass} text-mist`}>
-            I’m {site.fullName}, the founder of {site.name}. This was never just a fat-to-fit journey. I worked on
-            everything: skin texture and contrast, facial structure, facial growth, more masculine features, hair,
-            physique and style. Now I share all of it in the community.
+            I’m {site.fullName}, the founder of {site.name}. I was a normal guy who wanted to look better. It was
+            never just a fat-to-fit journey. Step by step, I worked on my skin texture and contrast, facial structure,
+            facial growth, more masculine features, hair, physique and style. Now I will share my knowledge and help
+            you look better.
           </p>
           <div className="grid grid-cols-2 gap-3">
             {photos.map((photo) => (

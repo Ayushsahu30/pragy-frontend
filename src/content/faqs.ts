@@ -29,7 +29,7 @@ export const guidebookFaqs: Question[] = [
 export const communityFaqs: Question[] = [
   {
     q: `What do I get for $${skoolPriceUsd} a month?`,
-    a: "The Acenshun community on Skool: 40+ lessons, new posts and videos, and a place to ask questions that Pragy answers himself.",
+    a: "The Acenshun community on Skool: 40+ lessons, new posts and videos, and a place to ask questions and get help from Pragy.",
   },
   {
     q: "How do I pay?",

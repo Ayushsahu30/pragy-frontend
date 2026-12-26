@@ -4,7 +4,7 @@ import type { Product } from "@/content/products";
 /** The Skool community page (/video-course): what Google reads, its menu, and the lesson covers. */
 export const community = {
   metaTitle: "Looksmaxing Community with Pragy Gurjar",
-  metaDescription: `Join the Acenshun community on Skool: 40+ video lessons on skin, hair, face, body, posture and style, and answers from Pragy himself. $${skoolPriceUsd} a month.`,
+  metaDescription: `Join the Acenshun community on Skool: 40+ video lessons on skin, hair, face, body, posture and style, and help from Pragy when you get stuck. $${skoolPriceUsd} a month.`,
   schemaType: "Course",
   title: "The Acenshun community",
   topics: [
@@ -38,12 +38,10 @@ export const communityNavLinks = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export type Lesson = { image: string; title: string };
-
-// The covers from Skool, in public/images/lessons. The medicine, peptide and compound lessons are
-// left out on purpose: payment and ad platforms are strict about them on a public page. For the same
-// reason the "Fat loss" and "Lighting" covers here have a different title than on Skool.
-export const topLessons: Lesson[] = [
+// Every lesson cover on Skool, in public/images/lessons: the strongest eight first, then in the order of
+// the modules. The covers that name medicines, peptides or compounds on Skool have a plain title here:
+// payment and ad platforms are strict about those names on a public page.
+export const lessons: { image: string; title: string }[] = [
   { image: "core-routine", title: "Core skincare routine" },
   { image: "dark-circles", title: "Dark circles" },
   { image: "jawline-guide", title: "Complete jawline guide" },
@@ -52,20 +50,38 @@ export const topLessons: Lesson[] = [
   { image: "workout-routine", title: "Workout routine, upper and lower body" },
   { image: "face-ratios", title: "Face ratios and how to read them" },
   { image: "fragrance", title: "Fragrance and scent" },
-];
-
-/** Shown after "See all modules". */
-export const moreLessons: Lesson[] = [
   { image: "introduction", title: "Introduction" },
+  { image: "bone-remodeling", title: "Bone remodeling reality" },
+  { image: "wolffs-law", title: "Wolff’s law and reality" },
+  { image: "ratios-introduction", title: "Introduction to face ratios" },
+  { image: "track-progress", title: "How to track progress" },
+  { image: "skin-introduction", title: "Introduction to skin" },
+  { image: "sunscreen", title: "Why sunscreen matters" },
+  { image: "actives", title: "Skincare actives" },
+  { image: "skin-barrier", title: "Skin barrier" },
+  { image: "microneedling", title: "Microneedling" },
+  { image: "severe-acne", title: "Treating severe acne" },
+  { image: "diet-for-skin", title: "Diet for skin" },
+  { image: "hair-loss", title: "Hair loss" },
+  { image: "hair-regrowth", title: "Hair regrowth" },
   { image: "eyebrows-grooming", title: "Eyebrows and grooming" },
-  { image: "hygiene", title: "Advanced hygiene" },
+  { image: "advanced-hygiene", title: "Advanced hygiene" },
+  { image: "eye-area", title: "Eye area" },
+  { image: "eye-bones", title: "The bone around the eyes" },
   { image: "nose-guide", title: "Complete nose guide" },
+  { image: "nose-contour", title: "Nose contour" },
+  { image: "cheekbone-contour", title: "Cheekbone contour" },
   { image: "cheekbone-midface", title: "Cheekbones and midface" },
+  { image: "gua-sha", title: "Fascia release with gua sha" },
+  { image: "mouth-chin-tuck", title: "Resisted mouth opening and chin tuck" },
   { image: "lips", title: "Lips" },
   { image: "teeth-gums", title: "Teeth and gums" },
   { image: "forward-growth", title: "Complete forward growth guide" },
   { image: "hormones-sleep", title: "Hormones, sleep and recovery" },
   { image: "fat-loss", title: "Fat loss" },
+  { image: "muscle-growth", title: "How muscle grows" },
+  { image: "complete-reference", title: "The complete reference" },
   { image: "lighting-angles", title: "Lighting and angles" },
   { image: "voice", title: "Voice" },
+  { image: "halo-effect", title: "Halo effect" },
 ];
