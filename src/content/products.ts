@@ -1,5 +1,5 @@
-import { consultationFaqs, discoveryFaqs, guidebookFaqs, videoCourseFaqs, type Question } from "@/content/faqs";
-import { prices, skoolPriceUsd, type Price } from "@/content/prices";
+import { consultationFaqs, discoveryFaqs, guidebookFaqs, type Question } from "@/content/faqs";
+import { prices, type Price } from "@/content/prices";
 import { formatINR } from "@/lib/format";
 import { site } from "@/content/site";
 
@@ -23,8 +23,7 @@ export type Product = {
   price: Price;
   priceLabel: string;
   priceNotes: string[];
-  /** `track`: count clicks on this button (for buttons that leave the website). */
-  cta: { label: string; href: string; external?: boolean; track?: "skool" };
+  cta: { label: string; href: string };
   ctaNote?: string;
   /** Questions and answers at the bottom of the page. */
   faqs?: Question[];
@@ -95,52 +94,6 @@ export const products = {
     ],
     cta: { label: "Get the Guidebook", href: buyHref },
     faqs: guidebookFaqs,
-  },
-
-  videoCourse: {
-    metaTitle: "Looksmaxing Video Course + Community",
-    metaDescription: `Learn looksmaxing through video lessons on skincare, hair, grooming, jawline, posture and fitness, with a members’ community on Skool. $${skoolPriceUsd} a month.`,
-    schemaType: "Course",
-    eyebrow: "02 — The Complete Experience",
-    title: "Video Course + Community",
-    intro: "Go beyond reading. Learn through detailed video lessons and become part of the community.",
-    includesTitle: "What you get",
-    includes: [
-      "Full video course",
-      "Structured educational modules",
-      "Access to our Skool community",
-      "Member-only resources and extras",
-      "Learn at your own pace",
-    ],
-    // From the modules on Skool. The medicine, peptide and compound lessons are left out on purpose:
-    // payment and ad platforms are strict about them on a public page.
-    topics: [
-      "Facial ratios and tracking progress",
-      "Skincare routine and sunscreen",
-      "Hair and beard",
-      "Grooming and hygiene",
-      "Eye area and dark circles",
-      "Nose, cheekbones and midface",
-      "Jawline",
-      "Lips, teeth and gums",
-      "Forward growth",
-      "Posture and height",
-      "Hormones, sleep and recovery",
-      "Fat loss",
-      "Muscle building and workouts",
-      "Lighting",
-      "Voice, fragrance and presence",
-    ],
-    price: prices.videoCourse,
-    priceLabel: "The Complete Experience",
-    priceNotes: [
-      `You join and pay on Skool, where the video course and community are: $${skoolPriceUsd} a month (about ${formatINR(prices.videoCourse.amount)}; your bank converts it).`,
-      "Non-refundable.",
-    ],
-    cta: site.skoolUrl
-      ? { label: "Join the Community", href: site.skoolUrl, external: true, track: "skool" }
-      : { label: "Join the Community", href: buyHref },
-    faqs: videoCourseFaqs,
   },
 
   teamCall: {

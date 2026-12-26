@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import AccountButton from "@/components/layout/AccountButton";
+import OutboundButton from "@/components/tracking/OutboundButton";
 import { buttonClass } from "@/components/ui";
-import { navLinks } from "@/content/site";
+import { communityNavLinks, communityPath } from "@/content/community";
+import { navLinks, site } from "@/content/site";
 import BrandLogo, { BrandMark } from "@/components/BrandLogo";
 
+/** On the community page the menu lists its own sections, and "Join the Community" replaces "Book a call". */
 export default function SiteHeader() {
+  const onCommunityPage = usePathname() === communityPath;
+  const links = onCommunityPage ? communityNavLinks : navLinks;
   const [menuOpen, setMenuOpen] = useState(false);
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust";
 
@@ -29,7 +35,7 @@ export default function SiteHeader() {
         </Link>
 
         <ul className="m-0 hidden list-none gap-6 p-0 text-[15px] xl:flex">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className={`rounded py-3 text-ink-soft no-underline hover:text-ink ${focus}`}>
                 {link.label}
@@ -40,10 +46,26 @@ export default function SiteHeader() {
 
         <div className="flex flex-none items-center gap-2">
           {/* max-md:hidden (not "hidden md:inline-flex"), because buttonClass already sets inline-flex */}
-          <Link href="/#start" className={buttonClass("dark", "min-h-[48px] px-6 max-md:hidden")}>
-            Book a call
-          </Link>
-          <AccountButton />
+          {onCommunityPage ? (
+            <>
+              {/* Phones have no room for both, so there the account link moves into the menu. */}
+              <span className="max-sm:hidden">
+                <AccountButton />
+              </span>
+              <OutboundButton href={site.skoolUrl} target="skool" variant="join" className="whitespace-nowrap max-sm:px-4">
+                <span>
+                  Join<span className="max-[359px]:hidden"> the Community</span>
+                </span>
+              </OutboundButton>
+            </>
+          ) : (
+            <>
+              <Link href="/#start" className={buttonClass("dark", "min-h-[48px] px-6 max-md:hidden")}>
+                Book a call
+              </Link>
+              <AccountButton />
+            </>
+          )}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -63,7 +85,7 @@ export default function SiteHeader() {
           className="mx-auto mt-2 max-w-[1200px] rounded-[28px] border border-line bg-cream p-3 shadow-[0_16px_40px_rgba(72,60,50,0.12)] xl:hidden"
         >
           <ul className="m-0 flex list-none flex-col p-0">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -75,9 +97,15 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
-          <Link href="/#start" onClick={() => setMenuOpen(false)} className={buttonClass("dark", "mt-2 w-full")}>
-            Book a call
-          </Link>
+          {onCommunityPage ? (
+            <Link href="/dashboard" onClick={() => setMenuOpen(false)} className={buttonClass("outline", "mt-2 w-full sm:hidden")}>
+              Log in / My account
+            </Link>
+          ) : (
+            <Link href="/#start" onClick={() => setMenuOpen(false)} className={buttonClass("dark", "mt-2 w-full")}>
+              Book a call
+            </Link>
+          )}
         </div>
       )}
     </header>

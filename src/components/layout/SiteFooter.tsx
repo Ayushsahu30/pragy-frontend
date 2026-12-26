@@ -15,7 +15,8 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
         <div className="flex flex-wrap items-start justify-between gap-x-14 gap-y-7">
           <div className="flex flex-col gap-2">
-            <BrandLogo tone="silver" height={44} className="mb-2" />
+            {/* Small phones: a smaller logo, or it would push the page wider than the screen. */}
+            <BrandLogo tone="silver" height={44} className="mb-2 max-[380px]:[zoom:0.75]" />
             <p className="m-0 max-w-[320px] text-[15px] text-mist">
               {site.tagline} {site.motto}
             </p>
@@ -81,7 +82,7 @@ export default function SiteFooter() {
 
         <p className="m-0 flex max-w-[640px] items-start gap-3 rounded-2xl bg-ink-deep p-4 text-sm text-mist">
           <ShieldIcon className="mt-0.5 flex-none text-peach" />
-          We never ask for your OTP, UPI PIN or card CVV. Pay only through this website.
+          We never ask for your OTP, UPI PIN or card CVV. Pay only through this website or our Skool page.
         </p>
 
         <div className="border-t border-ink-deep pt-6 text-sm text-mist">

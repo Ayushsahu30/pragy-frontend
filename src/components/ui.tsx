@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type ButtonVariant = "dark" | "outline" | "peach" | "rust" | "light" | "outlineLight";
+export type ButtonVariant = "dark" | "outline" | "peach" | "rust" | "light" | "outlineLight" | "join";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   dark: "bg-ink text-white hover:bg-ink-deep",
@@ -11,6 +11,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
   rust: "bg-rust text-white hover:bg-rust-dark",
   light: "bg-cream text-ink hover:bg-white",
   outlineLight: "border border-mist text-white hover:bg-ink-deep",
+  join: "bg-join text-white hover:bg-join-dark",
 };
 
 /** Class names for a pill button, for use on <a>, <Link> and <button>. */

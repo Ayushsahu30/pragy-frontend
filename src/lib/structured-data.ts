@@ -52,7 +52,10 @@ export const aboutGraph = {
 };
 
 /** A course or a call, with the price shown on its page. */
-export function productGraph(product: Product, path: string) {
+export function productGraph(
+  product: Pick<Product, "title" | "schemaName" | "metaDescription" | "schemaType" | "topics" | "price">,
+  path: string,
+) {
   const { price } = product;
   const offer = {
     "@type": "Offer",

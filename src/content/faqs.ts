@@ -25,18 +25,27 @@ export const guidebookFaqs: Question[] = [
   },
 ];
 
-export const videoCourseFaqs: Question[] = [
+/** The Skool community page (/video-course). */
+export const communityFaqs: Question[] = [
   {
-    q: "Where do I watch the lessons?",
-    a: "On Skool, an online learning platform. The video course and the community are both there.",
+    q: `What do I get for $${skoolPriceUsd} a month?`,
+    a: "The Acenshun community on Skool: 40+ lessons, new posts and videos, and a place to ask questions that Pragy answers himself.",
   },
   {
     q: "How do I pay?",
-    a: `You join and pay on Skool, not on this website. It costs $${skoolPriceUsd} a month (about ${formatINR(prices.videoCourse.amount)}). Your bank converts the amount.`,
+    a: `On Skool, in US dollars. $${skoolPriceUsd} is about ${formatINR(prices.videoCourse.amount)}, and your bank converts it.`,
   },
   {
     q: "Is it different from the Guidebook?",
-    a: "Yes. The Guidebook is a course you read. The video course has detailed video lessons on more topics, and includes access to the community.",
+    a: "Yes. The Guidebook is for reading, for 30 days. In the community you watch lessons, ask questions and get answers from Pragy.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "No. The community is non-refundable.",
+  },
+  {
+    q: "Do I need personal coaching too?",
+    a: "No. You can start here on your own. Coaching is for people who want a plan built only for them.",
   },
 ];
 

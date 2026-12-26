@@ -12,6 +12,8 @@
   --color-rust: #9c5538; /* small labels and accent buttons */
   --color-rust-dark: #8a4a2f; /* labels on peach backgrounds */
   --color-mist: #d8cec5; /* secondary text on dark backgrounds */
+  --color-join: #c94a12; /* only the "Join the Community" buttons on the community page */
+  --color-join-dark: #ad3e0e;
   --color-field: #8a7f76; /* form field borders */
 
   --font-sans: var(--font-dm-sans), Arial, sans-serif;
@@ -31,6 +33,13 @@ html {
 body {
   background: #ffffff;
   color: var(--color-ink);
+}
+
+/* The community page has a join bar fixed to the bottom on phones: keep the end of the footer above it. */
+@media (width < 64rem) {
+  body:has(#join-bar) footer {
+    padding-bottom: 7rem;
+  }
 }
 
 ::selection {
