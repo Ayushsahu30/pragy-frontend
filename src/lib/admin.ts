@@ -82,10 +82,14 @@ export type AdminWebinar = {
   title: string;
   startsAt: string;
   durationMinutes: number;
+  /** For a free webinar: the normal price, shown crossed out (0 = none). */
   pricePaise: number;
+  isFree: boolean;
   meetingUrl: string | null;
   status: "UPCOMING" | "FINISHED" | "CANCELLED";
   seatsSold: number;
+  /** Seats booked with only an email (free webinars). */
+  freeSeats: number;
 };
 
 export type WebinarInput = {
@@ -94,6 +98,7 @@ export type WebinarInput = {
   startsAt: string;
   durationMinutes: number;
   pricePaise: number;
+  isFree: boolean;
   meetingUrl: string | null;
 };
 
@@ -105,6 +110,16 @@ export type WebinarBuyer = {
   orderId: string;
   amountPaise: number;
   manual: boolean;
+};
+
+/** A seat in a free webinar, booked with only an email. */
+export type WebinarSignup = {
+  name: string | null;
+  email: string;
+  phone: string | null;
+  source: string | null;
+  campaign: string | null;
+  createdAt: string;
 };
 
 export type AdminOrder = {
@@ -374,7 +389,7 @@ export const manageApi = {
   updateWebinar: (id: string, input: Partial<WebinarInput> & { status?: AdminWebinar["status"] }) =>
     call<AdminWebinar & { buyersEmailed?: number }>(`/admin/webinars/${encodeURIComponent(id)}`, json("PATCH", input)),
   webinarBuyers: (id: string) =>
-    call<{ webinar: { id: string; title: string; startsAt: string }; buyers: WebinarBuyer[] }>(
+    call<{ webinar: { id: string; title: string; startsAt: string }; buyers: WebinarBuyer[]; signups: WebinarSignup[] }>(
       `/admin/webinars/${encodeURIComponent(id)}/buyers`,
     ),
 

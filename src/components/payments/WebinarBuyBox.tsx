@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import PromoCodeField from "@/components/payments/PromoCodeField";
+import FreeSeatForm from "@/components/webinar/FreeSeatForm";
+import WebinarPrice from "@/components/webinar/WebinarPrice";
 import WebinarSeat from "@/components/webinar/WebinarSeat";
 import { buttonClass } from "@/components/ui";
 import { prices } from "@/content/prices";
@@ -18,6 +20,7 @@ type Loaded = { webinar: NextWebinar | null; owned: boolean; seat: MyWebinar | n
 /**
  * The webinar's price box: the next session from the backend, and buying it.
  * Access is given by the backend only after Razorpay confirms the payment.
+ * A free webinar shows a short form instead: no login, no payment.
  */
 export default function WebinarBuyBox() {
   const router = useRouter();
@@ -78,12 +81,19 @@ export default function WebinarBuyBox() {
   }
 
   const webinar = loaded?.webinar ?? null;
-  const price = webinar ? formatPaise(webinar.pricePaise) : formatINR(prices.webinar.amount);
+  const free = Boolean(webinar?.isFree);
 
   return (
     <>
       <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">Webinar seat</span>
-      <span className="font-serif text-[68px] font-medium leading-none">{price}</span>
+      <span className="min-h-[68px] font-serif text-[68px] font-medium leading-none">
+        {/* Nothing until it is loaded, so a free webinar never shows a price first. */}
+        {webinar ? (
+          <WebinarPrice webinar={webinar} crossedClass="mr-2 text-[44px] text-ink-soft decoration-2" />
+        ) : (
+          loaded && formatINR(prices.webinar.amount)
+        )}
+      </span>
       <hr className="m-0 border-0 border-t border-line" />
 
       {!loaded ? (
@@ -97,7 +107,7 @@ export default function WebinarBuyBox() {
             Next session: <strong className="font-semibold text-ink">{formatIST(webinar.startsAt)}</strong> (
             {webinar.durationMinutes} minutes)
           </li>
-          <li>Non-refundable, unless the webinar is cancelled.</li>
+          {!free && <li>Non-refundable, unless the webinar is cancelled.</li>}
         </ul>
       ) : (
         <p className="m-0 text-[15px] text-ink-soft">
@@ -117,6 +127,8 @@ export default function WebinarBuyBox() {
 
       {loaded?.owned && loaded.seat ? (
         <WebinarSeat webinar={loaded.seat} className="mt-2 border-ink" />
+      ) : webinar && free ? (
+        <FreeSeatForm key={webinar.id} webinar={webinar} />
       ) : webinar ? (
         <>
           {signedIn && (
@@ -131,7 +143,7 @@ export default function WebinarBuyBox() {
             {busy
               ? "Opening payment…"
               : signedIn
-                ? `Book my seat · ${promo ? formatPaise(promo.amountPaise) : price}`
+                ? `Book my seat · ${formatPaise(promo ? promo.amountPaise : webinar.pricePaise)}`
                 : "Log in to book my seat"}
           </button>
         </>
@@ -140,7 +152,7 @@ export default function WebinarBuyBox() {
           Coming soon
         </button>
       )}
-      {webinar && !loaded?.owned && (
+      {webinar && !free && !loaded?.owned && (
         <span className="text-center text-sm text-ink-soft">Secure payment by Razorpay: UPI, cards and netbanking.</span>
       )}
     </>

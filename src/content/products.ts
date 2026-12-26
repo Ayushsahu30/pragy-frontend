@@ -46,7 +46,7 @@ export const products = {
     includesTitle: "What you get",
     includes: [
       "A live session with Pragy",
-      "The date and private Google Meet link by email, right after payment",
+      "The date and private joining link by email, as soon as you book",
       "Reminder emails the day before and 1 hour before",
       "Questions answered live",
     ],

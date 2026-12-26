@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import WebinarPrice from "@/components/webinar/WebinarPrice";
+import { freeSeatEmail } from "@/lib/free-seat";
 import { formatIST, type NextWebinar, paymentsApi } from "@/lib/payments";
 import { useSession } from "@/lib/session";
 
@@ -19,7 +21,7 @@ function closedFor(id: string): boolean {
 /**
  * A slim bar above the header, only while a webinar is open for booking:
  * "Live webinar with Pragy · date · Book your seat". Hidden on the webinar page,
- * for people who already have a seat, after the start, and once closed (✕,
+ * for people who already have a seat (a free one: booked in this browser), after the start, and once closed (✕,
  * remembered for that webinar).
  */
 export default function WebinarBar() {
@@ -39,7 +41,7 @@ export default function WebinarBar() {
       ([next, mine]) => {
         if (!current) return;
         const w = next.webinar;
-        const owned = Boolean(w && mine.webinars.some((m) => m.id === w.id));
+        const owned = Boolean(w && (mine.webinars.some((m) => m.id === w.id) || freeSeatEmail(w.id)));
         const started = Boolean(w && new Date(w.startsAt).getTime() <= Date.now());
         setWebinar(w);
         setHidden(!w || owned || started || closedFor(w.id));
@@ -68,6 +70,11 @@ export default function WebinarBar() {
         <Link href="/webinar" className="min-w-0 rounded py-1 text-white no-underline hover:text-peach focus-visible:outline-2 focus-visible:outline-peach">
           <strong className="font-semibold">Live webinar with Pragy</strong>
           <span className="text-mist"> · {formatIST(webinar.startsAt)} · </span>
+          {webinar.isFree && (
+            <strong className="whitespace-nowrap font-semibold">
+              <WebinarPrice webinar={webinar} crossedClass="font-normal text-mist" /> ·{" "}
+            </strong>
+          )}
           <span className="whitespace-nowrap font-semibold text-peach underline underline-offset-4">Book your seat →</span>
         </Link>
         <button

@@ -24,6 +24,7 @@ export default function PhoneField({
   hint,
   defaultPhone,
   error,
+  optional = false,
 }: {
   label?: string;
   hint: string;
@@ -31,6 +32,7 @@ export default function PhoneField({
   defaultPhone: string | null;
   /** What is wrong with the number, shown right under it. */
   error?: string;
+  optional?: boolean;
 }) {
   const id = useId();
   const [country, setCountry] = useState(() => splitPhone(defaultPhone).country);
@@ -40,6 +42,7 @@ export default function PhoneField({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={`${id}-phone`} className="text-sm font-semibold">
         {label}
+        {optional && <span className="font-normal text-ink-soft"> (optional)</span>}
       </label>
       {/* The country box is as wide as the chosen country; a long one moves the number to the next line on phones. */}
       <div className="flex flex-wrap gap-2">
@@ -68,7 +71,7 @@ export default function PhoneField({
           type="tel"
           autoComplete="tel"
           inputMode="tel"
-          required
+          required={!optional}
           placeholder={country === OTHER_COUNTRY ? "+44 7700 900123" : "98765 43210"}
           value={local}
           onChange={(e) => setLocal(e.target.value)}

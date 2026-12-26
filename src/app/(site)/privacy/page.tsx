@@ -18,7 +18,7 @@ export default function PrivacyPage() {
   const email = orPlaceholder(site.supportEmail, "Support email");
 
   return (
-    <LegalPage title="Privacy Policy" updated="24 December 2026">
+    <LegalPage title="Privacy Policy" updated="27 December 2026">
       <p>
         This policy explains what personal data {site.name}, run by {business} (“we”, “us”), collects through this website, why we collect
         it, and how you can control it.
@@ -36,6 +36,10 @@ export default function PrivacyPage() {
           your answers, and they use them only to talk to you about coaching.
         </li>
         <li>
+          <strong>Free webinars:</strong> your email address and, if you choose to give them, your name and phone
+          number. We use them to send you the joining link and remind you about the webinar.
+        </li>
+        <li>
           <strong>Purchases and bookings:</strong> what you bought, when, and the time of any call you booked.
         </li>
         <li>
@@ -49,8 +53,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Where you came from:</strong> the link or website that brought you to us (for example an Instagram
-          story, a YouTube video, a Google search or one of our ads). We save this with your account, orders and
-          coaching applications, to see which of our posts and ads work.
+          story, a YouTube video, a Google search or one of our ads). We save this with your account, orders,
+          coaching applications and free webinar bookings, to see which of our posts and ads work.
         </li>
       </ul>
 

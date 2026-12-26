@@ -10,7 +10,7 @@ import {
   isoToIstInput,
   manageApi,
 } from "@/lib/admin";
-import { formatPaise } from "@/lib/payments";
+import WebinarPrice from "@/components/webinar/WebinarPrice";
 
 const statusLabel: Record<AdminWebinar["status"], string> = {
   UPCOMING: "Upcoming",
@@ -18,12 +18,14 @@ const statusLabel: Record<AdminWebinar["status"], string> = {
   CANCELLED: "Cancelled",
 };
 
-/** Admin: schedule, edit and cancel webinars; download buyers. */
+const seatsOf = (w: AdminWebinar) => w.seatsSold + w.freeSeats;
+
+/** Admin: schedule, edit and cancel webinars; download who has a seat. */
 export default function AdminWebinars() {
   return (
     <AdminShell
       title="Webinars"
-      intro="Schedule a webinar and it appears on the webinar page for booking. Times are Indian time (IST). Buyers get the meeting link by email (receipt, and reminders 1 day and 1 hour before) and on the webinar page; the Join button appears 15 minutes before the start."
+      intro="Schedule a webinar and it appears on the webinar page for booking. Times are Indian time (IST). Everyone with a seat gets the joining link by email, and reminders 1 day and 1 hour before. Paid: people log in and pay, and also see the link on the webinar page. Free: people book with only their email."
     >
       <WebinarsContent />
     </AdminShell>
@@ -44,17 +46,21 @@ function WebinarsContent() {
   }, [reload, handleError]);
 
   async function cancel(w: AdminWebinar) {
+    const free =
+      w.freeSeats > 0
+        ? ` The ${w.freeSeats} ${w.freeSeats === 1 ? "person" : "people"} with a free seat will get an email that it is cancelled.`
+        : "";
     const sold =
       w.seatsSold > 0
         ? ` The ${w.seatsSold} ${w.seatsSold === 1 ? "person" : "people"} who bought a seat will get an email that it is cancelled and that they will be refunded. Nobody is refunded automatically: refund each one yourself in Orders & refunds.`
         : "";
-    if (!window.confirm(`Cancel “${w.title}”? It will no longer be sold.${sold}`)) return;
+    if (!window.confirm(`Cancel “${w.title}”? People can no longer book it.${sold}${free}`)) return;
     setError("");
     try {
       const result = await manageApi.updateWebinar(w.id, { status: "CANCELLED" });
       const emailed = result.buyersEmailed ?? 0;
       setNotice(
-        `“${w.title}” is cancelled.${emailed > 0 ? ` Emailing ${emailed} ${emailed === 1 ? "buyer" : "buyers"} now. Next: refund each one in Orders & refunds (filter by Webinar).` : ""}`,
+        `“${w.title}” is cancelled.${emailed > 0 ? ` Emailing ${emailed} ${emailed === 1 ? "person" : "people"} now.${w.seatsSold > 0 ? " Next: refund each buyer in Orders & refunds (filter by Webinar)." : ""}` : ""}`,
       );
       setReload((r) => r + 1);
     } catch (e) {
@@ -62,12 +68,12 @@ function WebinarsContent() {
     }
   }
 
-  async function buyers(w: AdminWebinar) {
+  async function people(w: AdminWebinar) {
     setError("");
     try {
-      const { buyers } = await manageApi.webinarBuyers(w.id);
-      downloadCsv(`webinar-buyers-${isoToIstInput(w.startsAt).slice(0, 10)}.csv`, [
-        ["Name", "Email", "Phone", "Bought at (IST)", "Paid (₹)", "Manual"],
+      const { buyers, signups } = await manageApi.webinarBuyers(w.id);
+      downloadCsv(`webinar-people-${isoToIstInput(w.startsAt).slice(0, 10)}.csv`, [
+        ["Name", "Email", "Phone", "Booked at (IST)", "Paid (₹)", "Manual", "Came from", "Campaign"],
         ...buyers.map((b) => [
           b.name,
           b.email,
@@ -75,7 +81,10 @@ function WebinarsContent() {
           formatIstDateTime(b.boughtAt),
           b.amountPaise / 100,
           b.manual ? "yes" : "",
+          "",
+          "",
         ]),
+        ...signups.map((s) => [s.name, s.email, s.phone, formatIstDateTime(s.createdAt), 0, "", s.source, s.campaign]),
       ]);
     } catch (e) {
       handleError(e);
@@ -125,7 +134,7 @@ function WebinarsContent() {
               <th scope="col" className={adminUi.th}>When (IST)</th>
               <th scope="col" className={adminUi.th}>Title</th>
               <th scope="col" className={`${adminUi.th} text-right`}>Price</th>
-              <th scope="col" className={`${adminUi.th} text-right`}>Seats sold</th>
+              <th scope="col" className={`${adminUi.th} text-right`}>Seats</th>
               <th scope="col" className={adminUi.th}>Status</th>
               <th scope="col" className={adminUi.th}>
                 <span className="sr-only">Actions</span>
@@ -151,8 +160,10 @@ function WebinarsContent() {
                       {w.meetingUrl ? "Meeting link added" : "No meeting link yet"}
                     </span>
                   </td>
-                  <td className={`${adminUi.td} text-right tabular-nums`}>{formatPaise(w.pricePaise)}</td>
-                  <td className={`${adminUi.td} text-right tabular-nums`}>{w.seatsSold}</td>
+                  <td className={`${adminUi.td} text-right tabular-nums`}>
+                    <WebinarPrice webinar={w} crossedClass="text-ink-soft" />
+                  </td>
+                  <td className={`${adminUi.td} text-right tabular-nums`}>{seatsOf(w)}</td>
                   <td className={adminUi.td}>
                     <span
                       className={`${adminUi.badge} ${w.status === "CANCELLED" ? "bg-sand" : past ? "border border-line" : "bg-peach"}`}
@@ -176,11 +187,11 @@ function WebinarsContent() {
                       )}
                       <button
                         type="button"
-                        onClick={() => buyers(w)}
-                        disabled={w.seatsSold === 0}
+                        onClick={() => people(w)}
+                        disabled={seatsOf(w) === 0}
                         className={`${adminUi.smallButton()} bg-white`}
                       >
-                        Buyers (CSV)
+                        People (CSV)
                       </button>
                       {w.status === "UPCOMING" && !past && (
                         <button type="button" onClick={() => cancel(w)} className={`${adminUi.smallButton()} bg-white`}>
@@ -225,6 +236,9 @@ function WebinarForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [isFree, setIsFree] = useState(webinar?.isFree ?? false);
+  /** Once people have seats it stays Free or Paid (checked again on the server). */
+  const locked = webinar !== null && seatsOf(webinar) > 0;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -235,6 +249,7 @@ function WebinarForm({
       startsAt: istInputToIso(read("startsAt")),
       durationMinutes: Number(read("duration")),
       pricePaise: Math.round(Number(read("price")) * 100),
+      isFree,
       meetingUrl: read("meetingUrl") || null,
     };
     setBusy(true);
@@ -296,40 +311,68 @@ function WebinarForm({
             className={adminUi.input}
           />
         </div>
+        <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+          <legend className={`${adminUi.label} mb-1.5 p-0`}>Who pays?</legend>
+          <div className="flex min-h-12 items-center gap-5 text-[15px]">
+            {[
+              { label: "Paid", value: false },
+              { label: "Free", value: true },
+            ].map((choice) => (
+              <label key={choice.label} className={`flex items-center gap-2 ${locked ? "text-ink-soft" : "cursor-pointer"}`}>
+                <input
+                  type="radio"
+                  name="who-pays"
+                  checked={isFree === choice.value}
+                  onChange={() => setIsFree(choice.value)}
+                  disabled={locked}
+                  className="m-0 h-[18px] w-[18px] accent-ink"
+                />
+                {choice.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="w-price" className={adminUi.label}>
-            Price <span className="font-normal text-ink-soft">(₹)</span>
+            {isFree ? "Normal price" : "Price"} <span className="font-normal text-ink-soft">(₹)</span>
           </label>
           <input
             id="w-price"
             name="price"
             type="number"
             required
-            min={1}
+            min={isFree ? 0 : 1}
             step="1"
+            aria-describedby={isFree ? "w-price-hint" : undefined}
             defaultValue={webinar ? webinar.pricePaise / 100 : 250}
             className={adminUi.input}
           />
+          {isFree && (
+            <span id="w-price-hint" className="text-[13px] text-ink-soft">
+              Shown crossed out next to “Free”. Use a price you really charge for other webinars, or 0 to show only “Free”.
+            </span>
+          )}
         </div>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label htmlFor="w-link" className={adminUi.label}>
-            Meeting link <span className="font-normal text-ink-soft">(Google Meet or Zoom; can be added later)</span>
+            Joining link <span className="font-normal text-ink-soft">(YouTube Live, Google Meet, Teams or Zoom; can be added later)</span>
           </label>
           <input
             id="w-link"
             name="meetingUrl"
             type="url"
             pattern="https://.*"
-            placeholder="https://meet.google.com/…"
+            placeholder="https://…"
             defaultValue={webinar?.meetingUrl ?? ""}
             className={adminUi.input}
           />
         </div>
       </div>
-      {webinar && webinar.seatsSold > 0 && (
+      {webinar && locked && (
         <p className="m-0 text-sm text-ink-soft">
-          {webinar.seatsSold} people already bought a seat. A new price only applies to new buyers. If you move the date,
-          tell them on WhatsApp.
+          {seatsOf(webinar) === 1 ? "1 person already has a seat" : `${seatsOf(webinar)} people already have a seat`}, so it stays{" "}
+          {webinar.isFree ? "free" : "paid. A new price only applies to new buyers"}. If you move the date, tell them yourself:
+          they don’t get an email about it. A new joining link goes out with the reminders.
         </p>
       )}
       {error && (

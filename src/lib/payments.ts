@@ -9,7 +9,9 @@ export type NextWebinar = {
   title: string;
   startsAt: string;
   durationMinutes: number;
+  /** For a free webinar: the normal price, shown crossed out (0 = none). */
   pricePaise: number;
+  isFree: boolean;
 };
 
 export type MyWebinar = {
@@ -98,6 +100,13 @@ export const paymentsApi = {
   /** Seats you bought. `upcoming`: only ones not cancelled and not over yet. */
   myWebinars: (upcoming = false) =>
     call<{ webinars: MyWebinar[] }>(`/webinars/mine${upcoming ? "?upcoming=1" : ""}`),
+
+  /** Books a seat in a free webinar. No login; the joining link is emailed. */
+  bookFreeSeat: (webinarId: string, input: { email: string; name?: string; phone?: string }) =>
+    call<{ ok: true }>(`/webinars/${encodeURIComponent(webinarId)}/signups`, {
+      method: "POST",
+      body: JSON.stringify({ ...input, attribution: readAttribution() }),
+    }),
 
   startWebinarOrder: (webinarId: string, promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", {

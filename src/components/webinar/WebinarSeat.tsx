@@ -23,7 +23,7 @@ export function useNow(): number {
 }
 
 /**
- * A webinar seat someone bought: date, time and the Google Meet link, with a
+ * A webinar seat someone bought: date, time and the joining link, with a
  * Join button from 15 minutes before the start. Shown on the webinar page and
  * in My account.
  */
