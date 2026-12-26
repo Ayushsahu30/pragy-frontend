@@ -1,40 +1,7 @@
 import Image from "next/image";
 import { ButtonLink, SectionLabel } from "@/components/ui";
+import { beforeAfter } from "@/content/before-after";
 import { site } from "@/content/site";
-
-// "What we work on" cards: a real client's before/after collage on each
-// (before on the left, after on the right). Leave `image` empty to show the
-// plain coloured card instead.
-const examples: { title: string; image: string; alt: string; card: string; muted: string }[] = [
-  {
-    title: "Physique & Nutrition",
-    image: "/images/card-physique-nutrition-before-after.jpg",
-    alt: "Client before and after: from a soft midsection to a leaner, more muscular physique",
-    card: "bg-peach text-ink",
-    muted: "text-ink-soft",
-  },
-  {
-    title: "Facial Aesthetics",
-    image: "/images/card-facial-aesthetics-before-after.jpg",
-    alt: "Client before and after: a sharper, more defined face",
-    card: "bg-ink text-white",
-    muted: "text-mist",
-  },
-  {
-    title: "Skin, Hair & Grooming",
-    image: "/images/card-skin-hair-grooming-before-after.jpg",
-    alt: "Client before and after: a styled haircut and clearer skin",
-    card: "border border-ink bg-cream text-ink",
-    muted: "text-ink-soft",
-  },
-  {
-    title: "Posture, Style & Presence",
-    image: "/images/card-posture-style-presence-before-after.jpg",
-    alt: "Client before and after: a more confident look, hairstyle and presence",
-    card: "bg-sand text-ink",
-    muted: "text-ink-soft",
-  },
-];
 
 export default function Hero() {
   return (
@@ -79,7 +46,7 @@ export default function Hero() {
         <div className="order-1 my-4 flex w-full min-w-0 flex-col gap-3.5 lg:order-none lg:my-0 lg:w-auto lg:flex-[1_1_380px]">
           <p className="m-0 text-[15px] font-semibold">What we work on: a complete approach to improving your appearance.</p>
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-3.5">
-            {examples.map((example) => (
+            {beforeAfter.map((example) => (
               <li
                 key={example.title}
                 className={`relative flex min-h-[200px] flex-col justify-end overflow-hidden rounded-3xl p-4 sm:min-h-[240px] sm:p-5.5 ${

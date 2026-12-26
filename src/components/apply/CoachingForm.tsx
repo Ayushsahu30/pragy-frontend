@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import ClientResults from "@/components/apply/ClientResults";
 import { Choices, FormError, TextArea, TextField } from "@/components/apply/fields";
 import { ApplicationSent, StartWithCourse } from "@/components/apply/LastScreens";
 import PhoneField, { readPhone } from "@/components/PhoneField";
-import { buttonClass, Photo } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { phoneProblem } from "@/content/countries";
 import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
@@ -49,13 +50,7 @@ export default function CoachingForm() {
         <p className="m-0 text-[19px] text-ink-soft">
           Tell us where you are today. Pragy and the team use this to see how they can help you.
         </p>
-        <Photo
-          src="/images/meet-pragy-post-2.jpg"
-          alt="Pragy at the gym in a black tank top"
-          sizes="350px"
-          position="50% 13%"
-          className="h-[320px] rounded-b-[28px] rounded-t-[175px]"
-        />
+        <ClientResults count={4} />
         <ol className="m-0 flex list-none flex-col gap-4 p-0">
           {nextSteps.map((step, i) => (
             <li key={step.title} className="flex gap-3.5">
@@ -77,6 +72,7 @@ export default function CoachingForm() {
               <p className="m-0 text-[17px] text-ink-soft">
                 Tell us where you are today. It takes about 2 minutes, and applying is free.
               </p>
+              <ClientResults count={2} />
             </div>
             <AboutStep
               onSaved={(saved, key) => {
