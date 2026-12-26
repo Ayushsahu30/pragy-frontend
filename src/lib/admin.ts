@@ -34,10 +34,19 @@ export type AdminPtLead = {
   heightCm: number;
   weightKg: number;
   improve: string[];
+  /** Step 2 of the form. All empty when the person stopped after step 1. */
+  concern: string | null;
+  bodyGoal: string | null;
+  training: string | null;
+  startWhen: string | null;
+  /** Can spend ₹10,000 or more a month. */
+  budgetOk: boolean | null;
+  /** Private: only on this page, not in the CSV. */
+  healthNote: string | null;
   status: LeadStatus;
   statusChangedAt: string | null;
   createdAt: string;
-  /** From their account, when they applied while logged in. */
+  /** From the form; older applications: from their account. */
   phone: string | null;
   /** Which link brought them, e.g. "instagram / story" (null = not known). */
   source: string | null;
@@ -285,6 +294,12 @@ export type ExportedLead = {
   heightCm: number;
   weightKg: number;
   improve: string[];
+  concern: string | null;
+  bodyGoal: string | null;
+  training: string | null;
+  startWhen: string | null;
+  /** Can spend ₹10,000 or more a month. */
+  budgetOk: boolean | null;
   status: LeadStatus;
   source: string | null;
   campaign: string | null;

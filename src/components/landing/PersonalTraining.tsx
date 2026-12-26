@@ -1,7 +1,6 @@
 import CoachingVideo from "@/components/landing/CoachingVideo";
-import PtApplyButton from "@/components/landing/PtApplyButton";
-import { SectionLabel } from "@/components/ui";
-
+import { ChatIcon } from "@/components/icons";
+import { ButtonLink, SectionLabel } from "@/components/ui";
 
 /**
  * Personal training. No prices here on purpose: the team shares them on
@@ -36,7 +35,10 @@ export default function PersonalTraining({ asPage = false }: { asPage?: boolean 
             and dietary planning, skincare and hair care routines, appearance and grooming recommendations, progress
             reviews and plan adjustments, and ongoing guidance and accountability.
           </p>
-          <PtApplyButton />
+          <ButtonLink href="/apply" variant="peach">
+            <ChatIcon />
+            Apply for Personal Coaching
+          </ButtonLink>
           <span className="text-sm text-mist">Applying is free. There is no payment at this stage.</span>
         </div>
 

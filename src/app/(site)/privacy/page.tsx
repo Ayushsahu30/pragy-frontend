@@ -31,7 +31,9 @@ export default function PrivacyPage() {
           and email if you sign in with Google.
         </li>
         <li>
-          <strong>Personal training applications:</strong> your name, age, email, phone number, height and weight.
+          <strong>Personal training applications:</strong> your name, age, email, phone number, height
+          and weight, and what you choose to tell us about your goals, budget, training and health. Only our team can see
+          your answers, and they use them only to talk to you about coaching.
         </li>
         <li>
           <strong>Purchases and bookings:</strong> what you bought, when, and the time of any call you booked.

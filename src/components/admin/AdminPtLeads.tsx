@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { adminUi } from "@/components/admin/AdminShell";
 import {
   adminApi,
+  type AdminPtLead,
   type AdminPtLeadPage,
   downloadCsv,
   formatIstDateTime,
@@ -21,6 +22,21 @@ const statusStyle: Record<LeadStatus, string> = {
   BOUGHT: "bg-ink text-white",
   NOT_INTERESTED: "border border-line",
 };
+
+/** The budget answer in short. Empty = they stopped after step 1 (or used the old form). */
+const budgetText = (ok: boolean | null) => (ok === null ? "" : ok ? "₹10,000+ a month" : "Less than ₹10,000");
+
+/** The step 2 answers a person gave, as [question, answer]. */
+function answers(l: AdminPtLead): [string, string][] {
+  const all: [string, string | null][] = [
+    ["Bothers them most", l.concern],
+    ["Body goal", l.bodyGoal],
+    ["Trains", l.training],
+    ["Wants to start", l.startWhen],
+    ["Health", l.healthNote],
+  ];
+  return all.filter((a): a is [string, string] => Boolean(a[1]));
+}
 
 /** Admin: personal coaching applications, with the team's status for each. */
 export default function AdminPtLeads({ onError }: { onError: (e: unknown) => void }) {
@@ -73,7 +89,7 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
     try {
       const { leads } = await manageApi.exportLeads();
       downloadCsv(`coaching-applications-${new Date().toISOString().slice(0, 10)}.csv`, [
-        ["Applied (IST)", "Name", "Email", "Phone", "Age", "Height (cm)", "Weight (kg)", "Wants to improve", "Status", "Came from", "Campaign"],
+        ["Applied (IST)", "Name", "Email", "Phone", "Age", "Height (cm)", "Weight (kg)", "Wants to improve", "Budget", "Bothers them most", "Body goal", "Trains", "Wants to start", "Status", "Came from", "Campaign"],
         ...leads.map((l) => [
           formatIstDateTime(l.createdAt),
           l.name,
@@ -83,6 +99,11 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
           l.heightCm,
           l.weightKg,
           l.improve.join(", "),
+          budgetText(l.budgetOk),
+          l.concern,
+          l.bodyGoal,
+          l.training,
+          l.startWhen,
           leadStatusLabel[l.status],
           l.source ?? "",
           l.campaign ?? "",
@@ -102,8 +123,8 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
             Coaching applications
           </h2>
           <p className="m-0 text-sm text-ink-soft">
-            Saved when someone sends the &ldquo;Apply for personal coaching&rdquo; form, even if they never send the
-            WhatsApp message. Set the status as your team works on each one.
+            Saved as soon as someone finishes step 1 of the coaching form, even if they never send the WhatsApp message. No
+            budget means they stopped there. Health answers are private, so they are not in the CSV. Set the status as your team works on each one.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -135,15 +156,15 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
       </div>
 
       <div className="relative overflow-x-auto rounded-3xl border border-line bg-white">
-        <table className={`${adminUi.table} min-w-[980px]`}>
+        <table className={`${adminUi.table} min-w-[1000px]`}>
           <thead>
             <tr className="border-b border-line text-[13px] text-ink-soft">
               <th scope="col" className={adminUi.th}>Applied</th>
               <th scope="col" className={adminUi.th}>Name</th>
-              <th scope="col" className={adminUi.th}>Email</th>
-              <th scope="col" className={adminUi.th}>Phone</th>
-              <th scope="col" className={adminUi.th}>Age · height · weight</th>
+              <th scope="col" className={adminUi.th}>Contact</th>
+              <th scope="col" className={adminUi.th}>Age, height, weight</th>
               <th scope="col" className={adminUi.th}>Wants to improve</th>
+              <th scope="col" className={adminUi.th}>Budget</th>
               <th scope="col" className={adminUi.th}>Status</th>
             </tr>
           </thead>
@@ -155,12 +176,33 @@ export default function AdminPtLeads({ onError }: { onError: (e: unknown) => voi
                   <span className="block font-semibold">{l.name}</span>
                   {l.source && <span className="block text-ink-soft">From {sourceText(l.source, l.campaign)}</span>}
                 </td>
-                <td className={`${adminUi.td} break-all`}>{l.email}</td>
-                <td className={`${adminUi.td} whitespace-nowrap`}>{l.phone ?? <span className="text-ink-soft">—</span>}</td>
-                <td className={`${adminUi.td} whitespace-nowrap`}>
-                  {l.age} yrs · {l.heightCm} cm · {l.weightKg} kg
+                <td className={adminUi.td}>
+                  <span className="block whitespace-nowrap font-semibold">
+                    {l.phone ?? <span className="font-normal text-ink-soft">No phone number</span>}
+                  </span>
+                  <span className="block break-all">{l.email}</span>
                 </td>
-                <td className={adminUi.td}>{l.improve.join(", ")}</td>
+                <td className={`${adminUi.td} whitespace-nowrap`}>
+                  {l.age} yrs
+                  <span className="block">{l.heightCm} cm</span>
+                  <span className="block">{l.weightKg} kg</span>
+                </td>
+                <td className={`${adminUi.td} min-w-[250px]`}>
+                  {l.improve.join(", ")}
+                  {answers(l).length > 0 && (
+                    <dl className="m-0 mt-1.5 flex flex-col gap-0.5 text-[13px]">
+                      {answers(l).map(([question, answer]) => (
+                        <div key={question}>
+                          <dt className="inline text-ink-soft">{question}: </dt>
+                          <dd className="m-0 inline break-words">{answer}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </td>
+                <td className={`${adminUi.td} whitespace-nowrap`}>
+                  {budgetText(l.budgetOk) || <span className="text-ink-soft">—</span>}
+                </td>
                 <td className={adminUi.td}>
                   <label className="sr-only" htmlFor={`lead-${l.id}`}>
                     Status for {l.name}

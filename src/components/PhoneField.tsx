@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { countries, joinPhone, OTHER_COUNTRY, splitPhone } from "@/content/countries";
 
 const fieldClass =
-  "h-[52px] w-full rounded-[14px] border border-field bg-white px-4 font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rust";
+  "h-[52px] w-full rounded-[14px] border border-field bg-white px-4 font-sans text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rust";
 
 /** "India +91": the text of a country in the list, also used to size the box. */
 function countryLabel(iso: string) {
@@ -44,7 +44,7 @@ export default function PhoneField({
       {/* The country box is as wide as the chosen country; a long one moves the number to the next line on phones. */}
       <div className="flex flex-wrap gap-2">
         <div className="relative h-[52px] max-w-full flex-none">
-          <span aria-hidden="true" className="invisible block whitespace-nowrap pl-[21px] pr-10 text-[15px]">
+          <span aria-hidden="true" className="invisible block whitespace-nowrap pl-[21px] pr-10 text-base">
             {countryLabel(country)}
           </span>
           <select

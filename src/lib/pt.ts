@@ -14,6 +14,22 @@ export const ptProductSlug = (planId: string, duration: PlanDuration) => `pt-${p
 
 export const isPtProduct = (slug: string) => slug.startsWith("pt-");
 
+/** The form's choices. The backend accepts exactly these words (pt.dto.ts there). */
+export const improveOptions = [
+  "Jawline",
+  "Face fat",
+  "Skin",
+  "Hair and beard",
+  "Eye area",
+  "Body and fitness",
+  "Posture",
+  "Style",
+] as const;
+export const bodyGoals = ["Lose fat", "Build muscle", "Both", "Stay as I am"] as const;
+export const trainingOptions = ["Not yet", "1 to 3 days a week", "4 or more days"] as const;
+export const startOptions = ["Right away", "Soon, I’m comparing options", "Just exploring for now"] as const;
+
+/** Step 1 of the form. */
 export type PtApplication = {
   name: string;
   age: number;
@@ -25,11 +41,27 @@ export type PtApplication = {
   improve: string[];
 };
 
+/** Step 2 of the form: everything but the budget is optional. */
+export type PtDetails = {
+  token: string;
+  concern?: string;
+  bodyGoal?: string;
+  training?: string;
+  healthNote?: string;
+  startWhen?: string;
+  /** Can spend ₹10,000 or more a month. */
+  budgetOk: boolean;
+};
+
 export const ptApi = {
-  /** Saves a coaching application. No login needed. */
+  /** Saves step 1. No login needed. The token is for adding step 2 to it. */
   apply: (application: PtApplication) =>
-    call<{ id: string }>("/pt/leads", {
+    call<{ id: string; token: string }>("/pt/leads", {
       method: "POST",
       body: JSON.stringify({ ...application, attribution: readAttribution() }),
     }),
+
+  /** Adds the step 2 answers. */
+  addDetails: (details: PtDetails) =>
+    call<{ ok: true }>("/pt/leads/details", { method: "POST", body: JSON.stringify(details) }),
 };
