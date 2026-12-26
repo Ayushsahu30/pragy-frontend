@@ -110,6 +110,8 @@ export type WebinarBuyer = {
   orderId: string;
   amountPaise: number;
   manual: boolean;
+  source: string | null;
+  campaign: string | null;
 };
 
 /** A seat in a free webinar, booked with only an email. */
@@ -120,6 +122,8 @@ export type WebinarSignup = {
   source: string | null;
   campaign: string | null;
   createdAt: string;
+  /** When the booking email went out; null = still waiting, or it failed. */
+  confirmationSentAt: string | null;
 };
 
 export type AdminOrder = {

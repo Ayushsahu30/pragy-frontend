@@ -1,10 +1,10 @@
 "use client";
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import WebinarPeople from "@/components/admin/WebinarPeople";
 import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
 import {
   type AdminWebinar,
-  downloadCsv,
   formatIstDateTime,
   istInputToIso,
   isoToIstInput,
@@ -20,7 +20,7 @@ const statusLabel: Record<AdminWebinar["status"], string> = {
 
 const seatsOf = (w: AdminWebinar) => w.seatsSold + w.freeSeats;
 
-/** Admin: schedule, edit and cancel webinars; download who has a seat. */
+/** Admin: schedule, edit and cancel webinars; see who has a seat. */
 export default function AdminWebinars() {
   return (
     <AdminShell
@@ -35,6 +35,8 @@ export default function AdminWebinars() {
 function WebinarsContent() {
   const [webinars, setWebinars] = useState<AdminWebinar[] | null>(null);
   const [editing, setEditing] = useState<AdminWebinar | "new" | null>(null);
+  /** The webinar whose people are listed. */
+  const [peopleOf, setPeopleOf] = useState<AdminWebinar | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
@@ -63,29 +65,6 @@ function WebinarsContent() {
         `“${w.title}” is cancelled.${emailed > 0 ? ` Emailing ${emailed} ${emailed === 1 ? "person" : "people"} now.${w.seatsSold > 0 ? " Next: refund each buyer in Orders & refunds (filter by Webinar)." : ""}` : ""}`,
       );
       setReload((r) => r + 1);
-    } catch (e) {
-      handleError(e);
-    }
-  }
-
-  async function people(w: AdminWebinar) {
-    setError("");
-    try {
-      const { buyers, signups } = await manageApi.webinarBuyers(w.id);
-      downloadCsv(`webinar-people-${isoToIstInput(w.startsAt).slice(0, 10)}.csv`, [
-        ["Name", "Email", "Phone", "Booked at (IST)", "Paid (₹)", "Manual", "Came from", "Campaign"],
-        ...buyers.map((b) => [
-          b.name,
-          b.email,
-          b.phone,
-          formatIstDateTime(b.boughtAt),
-          b.amountPaise / 100,
-          b.manual ? "yes" : "",
-          "",
-          "",
-        ]),
-        ...signups.map((s) => [s.name, s.email, s.phone, formatIstDateTime(s.createdAt), 0, "", s.source, s.campaign]),
-      ]);
     } catch (e) {
       handleError(e);
     }
@@ -126,6 +105,8 @@ function WebinarsContent() {
           Schedule a webinar
         </button>
       )}
+
+      {peopleOf && <WebinarPeople key={peopleOf.id} webinar={peopleOf} onClose={() => setPeopleOf(null)} />}
 
       <div className="relative overflow-x-auto rounded-3xl border border-line bg-white">
         <table className={`${adminUi.table} min-w-[860px]`}>
@@ -187,11 +168,11 @@ function WebinarsContent() {
                       )}
                       <button
                         type="button"
-                        onClick={() => people(w)}
+                        onClick={() => setPeopleOf(w)}
                         disabled={seatsOf(w) === 0}
                         className={`${adminUi.smallButton()} bg-white`}
                       >
-                        People (CSV)
+                        See people
                       </button>
                       {w.status === "UPCOMING" && !past && (
                         <button type="button" onClick={() => cancel(w)} className={`${adminUi.smallButton()} bg-white`}>
