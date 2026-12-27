@@ -28,7 +28,8 @@ export type Price = {
 export const skoolPriceUsd = 29;
 
 export const prices = {
-  webinar: { amount: 250 },
+  // Shown while no webinar is scheduled, and filled in for a new one. Each webinar has its own price (Admin → Webinars).
+  webinar: { amount: 599 },
   pdfCourse: { amount: 799, period: "30 days" }, // paid once, does not renew
   // Charged by Skool: $29 a month (set 11 Dec 2026). ₹2,600 is only a guide.
   videoCourse: { amount: 2600, usd: skoolPriceUsd, period: "month" },

@@ -11,6 +11,7 @@ import {
   manageApi,
 } from "@/lib/admin";
 import WebinarPrice from "@/components/webinar/WebinarPrice";
+import { prices } from "@/content/prices";
 
 const statusLabel: Record<AdminWebinar["status"], string> = {
   UPCOMING: "Upcoming",
@@ -325,7 +326,7 @@ function WebinarForm({
             min={isFree ? 0 : 1}
             step="1"
             aria-describedby={isFree ? "w-price-hint" : undefined}
-            defaultValue={webinar ? webinar.pricePaise / 100 : 250}
+            defaultValue={webinar ? webinar.pricePaise / 100 : prices.webinar.amount}
             className={adminUi.input}
           />
           {isFree && (
