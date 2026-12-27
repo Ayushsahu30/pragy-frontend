@@ -98,7 +98,7 @@ export default function WebinarBar() {
             </strong>
             {/* Phones: the date goes on a second line, without the weekday and year. */}
             <span className="text-mist max-sm:hidden"> · {formatIST(webinar.startsAt)}</span>
-            {webinar.isFree && (
+            {(webinar.isFree || webinar.normalPricePaise) && (
               <span className="whitespace-nowrap font-semibold">
                 {" "}
                 · <WebinarPrice webinar={webinar} crossedClass="font-normal text-mist" />

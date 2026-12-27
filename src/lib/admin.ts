@@ -84,6 +84,8 @@ export type AdminWebinar = {
   durationMinutes: number;
   /** For a free webinar: the normal price, shown crossed out (0 = none). */
   pricePaise: number;
+  /** A paid webinar on offer: the higher normal price, shown crossed out. */
+  normalPricePaise: number | null;
   isFree: boolean;
   meetingUrl: string | null;
   status: "UPCOMING" | "FINISHED" | "CANCELLED";
@@ -98,6 +100,7 @@ export type WebinarInput = {
   startsAt: string;
   durationMinutes: number;
   pricePaise: number;
+  normalPricePaise: number | null;
   isFree: boolean;
   meetingUrl: string | null;
 };

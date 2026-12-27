@@ -226,11 +226,14 @@ function WebinarForm({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const read = (k: string) => String(data.get(k) ?? "").trim();
+    const paise = (key: string) => Math.round(Number(read(key)) * 100);
+    const normal = paise("normalPrice");
     const input = {
       title: read("title"),
       startsAt: istInputToIso(read("startsAt")),
       durationMinutes: Number(read("duration")),
-      pricePaise: Math.round(Number(read("price")) * 100),
+      pricePaise: isFree ? normal : paise("price"),
+      normalPricePaise: isFree ? null : normal,
       isFree,
       meetingUrl: read("meetingUrl") || null,
     };
@@ -315,26 +318,43 @@ function WebinarForm({
           </div>
         </fieldset>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="w-price" className={adminUi.label}>
-            {isFree ? "Normal price" : "Price"} <span className="font-normal text-ink-soft">(₹)</span>
+          <label htmlFor="w-normal" className={adminUi.label}>
+            Normal price <span className="font-normal text-ink-soft">(₹)</span>
           </label>
           <input
-            id="w-price"
-            name="price"
+            id="w-normal"
+            name="normalPrice"
             type="number"
             required
             min={isFree ? 0 : 1}
             step="1"
-            aria-describedby={isFree ? "w-price-hint" : undefined}
-            defaultValue={webinar ? webinar.pricePaise / 100 : prices.webinar.amount}
+            aria-describedby="w-normal-hint"
+            defaultValue={webinar ? (webinar.normalPricePaise ?? webinar.pricePaise) / 100 : prices.webinar.amount}
             className={adminUi.input}
           />
-          {isFree && (
-            <span id="w-price-hint" className="text-[13px] text-ink-soft">
-              Shown crossed out next to “Free”. Use a price you really charge for other webinars, or 0 to show only “Free”.
-            </span>
-          )}
+          <span id="w-normal-hint" className="text-[13px] text-ink-soft">
+            {isFree
+              ? "Shown crossed out next to “Free”. Use a price you really charge for other webinars, or 0 to show only “Free”."
+              : "Shown crossed out when people pay less. Use a price you really charge for other webinars."}
+          </span>
         </div>
+        {!isFree && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="w-price" className={adminUi.label}>
+              Price people pay <span className="font-normal text-ink-soft">(₹)</span>
+            </label>
+            <input
+              id="w-price"
+              name="price"
+              type="number"
+              required
+              min={1}
+              step="1"
+              defaultValue={webinar ? webinar.pricePaise / 100 : prices.webinar.amount}
+              className={adminUi.input}
+            />
+          </div>
+        )}
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label htmlFor="w-link" className={adminUi.label}>
             Joining link <span className="font-normal text-ink-soft">(YouTube Live, Google Meet, Teams or Zoom; can be added later)</span>

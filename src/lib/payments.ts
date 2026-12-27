@@ -11,6 +11,8 @@ export type NextWebinar = {
   durationMinutes: number;
   /** For a free webinar: the normal price, shown crossed out (0 = none). */
   pricePaise: number;
+  /** A paid webinar on offer: the higher normal price, shown crossed out. */
+  normalPricePaise: number | null;
   isFree: boolean;
 };
 

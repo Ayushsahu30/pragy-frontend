@@ -1,26 +1,31 @@
 import { formatPaise } from "@/lib/payments";
 
-/** "₹500", or for a free webinar the normal price crossed out and "Free". */
+/**
+ * What people pay: "₹250" or "Free". When the normal price is higher, it comes
+ * first, crossed out.
+ */
 export default function WebinarPrice({
   webinar,
   crossedClass = "",
 }: {
-  webinar: { pricePaise: number; isFree: boolean };
+  webinar: { pricePaise: number; normalPricePaise: number | null; isFree: boolean };
   /** Look of the crossed-out price. */
   crossedClass?: string;
 }) {
-  if (!webinar.isFree) return <>{formatPaise(webinar.pricePaise)}</>;
+  // For a free webinar the normal price is saved as its price.
+  const normal = webinar.isFree ? webinar.pricePaise : (webinar.normalPricePaise ?? 0);
+  const pays = webinar.isFree ? 0 : webinar.pricePaise;
   return (
     <>
-      {webinar.pricePaise > 0 && (
+      {normal > pays && (
         <>
           <s className={crossedClass}>
             <span className="sr-only">Normal price </span>
-            {formatPaise(webinar.pricePaise)}
+            {formatPaise(normal)}
           </s>{" "}
         </>
       )}
-      Free
+      {webinar.isFree ? "Free" : formatPaise(pays)}
     </>
   );
 }
