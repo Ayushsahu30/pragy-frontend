@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import FreeForYou, { freeItems } from "@/components/account/FreeForYou";
 import LockedProducts from "@/components/account/LockedProducts";
 import MyCalls, { BookCalls, callsToBook, hasBookedCall, showsCalls, useMyCalls } from "@/components/account/MyCalls";
 import MyCourses, { useMyCourse } from "@/components/account/MyCourses";
-import MyPayments from "@/components/account/MyPayments";
+import MyPayments, { showsPayments, useMyPayments } from "@/components/account/MyPayments";
 import MyVault, { showsVault, useMyVault } from "@/components/account/MyVault";
 import WebinarSpot from "@/components/account/WebinarSpot";
 import ProfileForm from "@/components/auth/ProfileForm";
@@ -21,6 +22,7 @@ import BrandLogo from "@/components/BrandLogo";
 
 const navItems = [
   { href: "#overview", label: "Overview" },
+  { href: "#free", label: "Free for you" },
   { href: "#courses", label: "My courses" },
   { href: "#vault", label: "Members' vault" },
   { href: "#calls", label: "My calls" },
@@ -32,7 +34,7 @@ const sectionTitle = "m-0 font-serif text-[clamp(32px,3.4vw,40px)] font-medium l
 const card = "rounded-3xl border border-line bg-white p-6";
 
 /**
- * "My account": first what the user has (webinar seat, coaching, courses, vault, calls, payments),
+ * "My account": first the free files, then what the user has (webinar seat, coaching, courses, vault, calls, payments),
  * then what they can still buy (book a call, unlock more), then their profile.
  */
 export default function Dashboard() {
@@ -43,6 +45,7 @@ export default function Dashboard() {
   const calls = useMyCalls(ready);
   const course = useMyCourse(ready);
   const vault = useMyVault(ready);
+  const payments = useMyPayments(ready);
 
   // Owned products, badges and counts.
   useEffect(() => {
@@ -51,7 +54,11 @@ export default function Dashboard() {
   }, [ready]);
 
   // Sections appear only once loaded, so a link like /dashboard#calls has to jump again after that.
-  const sectionsLoaded = course.kind !== "loading" && (vault.items !== null || vault.failed) && (calls.calls !== null || calls.failed);
+  const sectionsLoaded =
+    course.kind !== "loading" &&
+    (vault.items !== null || vault.failed) &&
+    (calls.calls !== null || calls.failed) &&
+    (payments.orders !== null || payments.failed);
   useEffect(() => {
     if (sectionsLoaded && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [sectionsLoaded]);
@@ -75,16 +82,26 @@ export default function Dashboard() {
   const coachingPlan = overview?.products.find((p) => p.active && isPtProduct(p.slug)) ?? null;
   const canBook = callsToBook(calls.calls).length > 0;
   const hasCourse = course.kind !== "loading" && course.kind !== "none";
+  const free = freeItems(vault);
+  // Counts at the top, only once there is something to count.
+  const counts = (
+    [
+      [overview?.stats.activeCourses ?? 0, "Active courses"],
+      [overview?.stats.payments ?? 0, "Payments"],
+    ] as const
+  ).filter(([n]) => n > 0);
   const nav = [
     ...navItems.slice(0, 1),
+    ...(free.length > 0 ? navItems.slice(1, 2) : []),
     ...(coachingPlan ? [{ href: "#coaching", label: "My coaching" }] : []),
     ...navItems
-      .slice(1, -1)
+      .slice(2, -1)
       .filter(
         (i) =>
           (i.href !== "#courses" || hasCourse) &&
           (i.href !== "#vault" || showsVault(vault)) &&
-          (i.href !== "#calls" || showsCalls(calls)),
+          (i.href !== "#calls" || showsCalls(calls)) &&
+          (i.href !== "#payments" || showsPayments(payments)),
       ),
     ...(canBook ? [{ href: "#book-call", label: "Book a call" }] : []),
     ...navItems.slice(-1),
@@ -168,20 +185,21 @@ export default function Dashboard() {
               </ul>
             )}
           </div>
-          <dl className="m-0 grid w-full max-w-[300px] grid-cols-2 gap-2.5">
-            {[
-              [overview ? String(overview.stats.activeCourses) : "…", "Active courses"],
-              [overview ? String(overview.stats.payments) : "…", "Payments"],
-            ].map(([value, label]) => (
-              <div key={label} className="flex flex-col-reverse rounded-[20px] border border-line bg-white px-4 py-3.5">
-                <dt className="text-[13px] text-ink-soft">{label}</dt>
-                <dd className="m-0 font-serif text-[36px] font-semibold leading-none">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          {counts.length > 0 && (
+            <dl className="m-0 flex gap-2.5">
+              {counts.map(([value, label]) => (
+                <div key={label} className="flex w-[145px] flex-col-reverse rounded-[20px] border border-line bg-white px-4 py-3.5">
+                  <dt className="text-[13px] text-ink-soft">{label}</dt>
+                  <dd className="m-0 font-serif text-[36px] font-semibold leading-none">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
 
         <WebinarSpot />
+
+        <FreeForYou items={free} sectionTitle={sectionTitle} />
 
         {isNew && (
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-ink p-6 text-white">
@@ -239,7 +257,7 @@ export default function Dashboard() {
 
         <MyCalls state={calls} sectionTitle={sectionTitle} email={user.email} />
 
-        <MyPayments sectionTitle={sectionTitle} />
+        <MyPayments state={payments} sectionTitle={sectionTitle} />
 
         <BookCalls state={calls} sectionTitle={sectionTitle} />
 

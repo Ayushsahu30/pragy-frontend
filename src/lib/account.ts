@@ -17,7 +17,7 @@ export type OrderListItem = {
   paidAt: string | null;
 };
 
-/** Vault files are shown on the website only, never downloaded. */
+/** Files (free ones and the vault's) are shown on the website only, never downloaded. */
 export type VaultKind = "pdf" | "image" | "video";
 
 export type VaultItem = {
@@ -25,9 +25,20 @@ export type VaultItem = {
   title: string;
   description: string | null;
   kind: VaultKind;
+  /** Free for everyone with an account; otherwise a buyer's bonus file. */
+  isFree: boolean;
+  /** "page": the PDF's first page; "picture": chosen by an admin; null: none. */
+  cover: "page" | "picture" | null;
+  pageCount: number | null;
+  durationSeconds: number | null;
 };
 
-export type VaultItemInfo = VaultItem & { pageCount: number | null };
+/** What a free file offers at the end (never something the person already has). */
+export type Offer = "guidebook" | "community";
+
+export type VaultItemInfo = Pick<VaultItem, "id" | "title" | "description" | "kind" | "isFree" | "pageCount"> & {
+  offer: Offer | null;
+};
 
 export const accountApi = {
   overview: () => call<AccountOverview>("/account/overview"),
@@ -46,6 +57,7 @@ async function fetchPicture(path: string): Promise<Blob> {
 export const vaultApi = {
   info: (id: string) => call<VaultItemInfo>(`/vault/${encodeURIComponent(id)}`),
   page: (id: string, page: number) => fetchPicture(`/vault/${encodeURIComponent(id)}/pages/${page}`),
+  coverSrc: (id: string) => `/api/vault/${encodeURIComponent(id)}/cover`,
   image: (id: string) => fetchPicture(`/vault/${encodeURIComponent(id)}/image`),
   /** The video address for the website's own player (played in pieces, never downloaded). */
   videoSrc: (id: string) => `/api/vault/${encodeURIComponent(id)}/video`,

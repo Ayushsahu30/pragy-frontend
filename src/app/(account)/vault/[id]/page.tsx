@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import VaultViewer from "@/components/account/VaultViewer";
 
 export const metadata: Metadata = {
-  title: "Members' vault",
+  title: "Read and watch",
   robots: { index: false },
 };
 

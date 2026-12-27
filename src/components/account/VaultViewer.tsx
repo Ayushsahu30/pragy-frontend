@@ -3,24 +3,25 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import FreeOffer, { OfferButton } from "@/components/account/FreeOffer";
 import { ArrowRightIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
-import { vaultApi, type VaultItemInfo } from "@/lib/account";
+import { type Offer, vaultApi, type VaultItemInfo } from "@/lib/account";
 import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth";
 import { refreshSession, useSession } from "@/lib/session";
 
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2];
 const control =
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#5a4c40] bg-transparent px-3 font-sans text-sm font-semibold text-white hover:bg-[#5a4c40] disabled:cursor-default disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach";
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#5a4c40] bg-transparent px-2 font-sans text-sm font-semibold text-white hover:bg-[#5a4c40] disabled:cursor-default disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach";
 
 /**
- * Opens one members' vault file on the website only: PDFs page by page and
+ * Opens one free file or members' vault file on the website only: PDFs page by page and
  * pictures as images, both with the member's email written into them by the
  * backend; videos in a player without a download button, with the email
  * moving over the picture. Right-click, dragging and the save, print and copy
  * shortcuts are blocked. A phone camera or screen recording cannot be
- * stopped; the email shows who shared it.
+ * stopped; the email shows who shared it. Free files also show what to get next.
  */
 export default function VaultViewer() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +44,7 @@ export default function VaultViewer() {
     if (session.status !== "signed-in") return;
     vaultApi.info(id).then((i) => {
       setInfo(i);
-      track("vault_open", { file_kind: i.kind, file_title: i.title });
+      track("vault_open", { file_kind: i.kind, file_title: i.title, free: i.isFree });
     }, fail);
   }, [session.status, id, fail]);
 
@@ -56,6 +57,7 @@ export default function VaultViewer() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const back = info?.isFree ? "/dashboard#free" : "/dashboard#vault";
   const email = session.status === "signed-in" ? session.user.email : "";
 
   return (
@@ -67,14 +69,14 @@ export default function VaultViewer() {
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-ink px-4 py-3 text-white sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Link
-            href="/dashboard#vault"
+            href={back}
             aria-label="Back to My account"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-white no-underline hover:bg-[#5a4c40] focus-visible:outline-2 focus-visible:outline-peach"
           >
             <ArrowRightIcon className="rotate-180" />
           </Link>
           <div className="min-w-0">
-            <h1 className="m-0 truncate font-serif text-[22px] font-medium leading-tight">{info?.title ?? "Members' vault"}</h1>
+            <h1 className="m-0 truncate font-serif text-[22px] font-medium leading-tight">{info?.title ?? "Opening…"}</h1>
             {info?.description && <p className="m-0 truncate text-xs text-[#e9e1d8]">{info.description}</p>}
           </div>
         </div>
@@ -85,18 +87,30 @@ export default function VaultViewer() {
           <div role="alert" className="mt-10 flex max-w-[480px] flex-col items-center gap-4 text-center">
             <p className="m-0 font-serif text-[30px] font-medium leading-tight">This file could not open.</p>
             <p className="m-0 text-ink-soft">{error.message}</p>
-            <Link href="/dashboard#vault" className={buttonClass("outline")}>
+            <Link href="/dashboard" className={buttonClass("outline")}>
               Back to My account
             </Link>
           </div>
         ) : !info ? (
           <p className="mt-10 text-ink-soft">Opening…</p>
         ) : info.kind === "pdf" ? (
-          <PdfPages id={info.id} pageCount={info.pageCount ?? 1} onError={fail} />
+          <PdfPages id={info.id} pageCount={info.pageCount ?? 1} offer={info.offer} onError={fail} />
         ) : info.kind === "image" ? (
-          <Picture id={info.id} onError={fail} />
+          <>
+            <Picture id={info.id} onError={fail} />
+            {info.offer && <FreeOffer offer={info.offer} kind="image" />}
+          </>
         ) : (
-          <ProtectedVideo src={vaultApi.videoSrc(info.id)} email={email} title={info.title} />
+          <>
+            <ProtectedVideo
+              src={vaultApi.videoSrc(info.id)}
+              email={email}
+              title={info.title}
+              isFree={info.isFree}
+              offer={info.offer}
+            />
+            {info.offer && <FreeOffer offer={info.offer} kind="video" />}
+          </>
         )}
       </main>
     </div>
@@ -130,7 +144,17 @@ function useCanvasPicture(load: (() => Promise<Blob>) | null, onError: (e: unkno
 }
 
 /** A PDF, one watermarked page at a time, with page turning and zoom. */
-function PdfPages({ id, pageCount, onError }: { id: string; pageCount: number; onError: (e: unknown) => void }) {
+function PdfPages({
+  id,
+  pageCount,
+  offer,
+  onError,
+}: {
+  id: string;
+  pageCount: number;
+  offer: Offer | null;
+  onError: (e: unknown) => void;
+}) {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(1);
   const load = useCallback(() => vaultApi.page(id, page), [id, page]);
@@ -172,17 +196,17 @@ function PdfPages({ id, pageCount, onError }: { id: string; pageCount: number; o
           </div>
         )}
       </div>
-      <nav aria-label="Pages" className="sticky bottom-3 flex flex-wrap items-center justify-center gap-2 rounded-full bg-ink px-3 py-2 text-white shadow-lg">
+      <nav aria-label="Pages" className="sticky bottom-3 flex flex-wrap items-center justify-center gap-1 rounded-full bg-ink px-2 py-2 text-white shadow-lg sm:gap-2 sm:px-3">
         <button type="button" className={control} onClick={() => goTo(page - 1)} disabled={page <= 1}>
           Previous
         </button>
-        <span role="status" className="min-w-24 text-center text-sm tabular-nums">
+        <span role="status" className="min-w-[78px] text-center text-sm tabular-nums sm:min-w-24">
           Page {page} of {pageCount}
         </span>
         <button type="button" className={control} onClick={() => goTo(page + 1)} disabled={page >= pageCount}>
           Next
         </button>
-        <span aria-hidden="true" className="mx-1 h-6 w-px bg-[#5a4c40]" />
+        <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[#5a4c40] sm:block" />
         <button type="button" className={control} onClick={() => setZoom(ZOOMS[zoomIndex - 1])} disabled={zoomIndex <= 0} aria-label="Zoom out">
           −
         </button>
@@ -196,6 +220,7 @@ function PdfPages({ id, pageCount, onError }: { id: string; pageCount: number; o
           +
         </button>
       </nav>
+      {offer && <FreeOffer offer={offer} kind="pdf" finished={page === pageCount} />}
     </>
   );
 }
@@ -222,13 +247,27 @@ function Picture({ id, onError }: { id: string; onError: (e: unknown) => void })
 /** Playback speeds offered in the speed menu. */
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-function ProtectedVideo({ src, email, title }: { src: string; email: string; title: string }) {
+function ProtectedVideo({
+  src,
+  email,
+  title,
+  isFree,
+  offer,
+}: {
+  src: string;
+  email: string;
+  title: string;
+  isFree: boolean;
+  /** Shown over the picture when a free video ends. */
+  offer: Offer | null;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [spot, setSpot] = useState({ x: 6, y: 8 });
   /** "screen": real full screen. "fill": fills the window (iPhone has no full screen for pages). */
   const [full, setFull] = useState<"no" | "screen" | "fill">("no");
   const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -348,7 +387,11 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
           onClick={togglePlay}
           onDoubleClick={toggleFull}
           onContextMenu={(e) => e.preventDefault()}
-          onPlay={() => setPlaying(true)}
+          onPlay={() => {
+            setPlaying(true);
+            setEnded(false);
+          }}
+          onEnded={() => setEnded(true)}
           onPause={() => setPlaying(false)}
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
           onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
@@ -476,9 +519,26 @@ function ProtectedVideo({ src, email, title }: { src: string; email: string; tit
             </svg>
           </button>
         </div>
+
+        {ended && offer && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 bg-ink-deep p-3 text-center text-white sm:gap-4">
+            <p className="m-0 font-serif text-[clamp(28px,5vw,56px)] font-medium leading-[1.05]">Want more like this?</p>
+            <p className="m-0 hidden text-lg sm:block">
+              {offer === "community" ? "40+ video lessons are waiting in the community." : "The Acenshun Guidebook takes you further, step by step."}
+            </p>
+            <OfferButton offer={offer} className={offer === "guidebook" ? "border border-mist" : ""} />
+            <button
+              type="button"
+              onClick={() => void videoRef.current?.play()}
+              className="min-h-11 cursor-pointer border-0 bg-transparent px-4 font-sans text-[15px] font-semibold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-peach"
+            >
+              Watch again
+            </button>
+          </div>
+        )}
       </div>
       <p className="m-0 text-center text-xs text-ink-soft">
-        For members only. Your email is shown on the video; please don&apos;t share or record it.
+        {isFree ? "Free for you." : "For members only."} Your email is shown on the video; please don&apos;t share or record it.
       </p>
     </div>
   );

@@ -7,7 +7,7 @@ import { accountApi, type VaultItem, vaultKindLabel } from "@/lib/account";
 
 export type MyVaultState = { items: VaultItem[] | null; failed: boolean };
 
-/** Loads the vault files this user may see. Shared by "Members' vault" and the menu. */
+/** Loads the files this user may see, free ones included. Shared by "Free for you", "Members' vault" and the menu. */
 export function useMyVault(enabled: boolean): MyVaultState {
   const [state, setState] = useState<MyVaultState>({ items: null, failed: false });
   useEffect(() => {
@@ -20,8 +20,11 @@ export function useMyVault(enabled: boolean): MyVaultState {
   return state;
 }
 
+/** The buyers' bonus files (free files have their own section). */
+const bonusItems = (state: MyVaultState) => (state.items ?? []).filter((i) => !i.isFree);
+
 /** True when there is something to show in the vault section. */
-export const showsVault = (state: MyVaultState) => state.failed || (state.items?.length ?? 0) > 0;
+export const showsVault = (state: MyVaultState) => state.failed || bonusItems(state).length > 0;
 
 /**
  * Dashboard section: bonus files for members. Hidden when there are none.
@@ -40,7 +43,7 @@ export default function MyVault({ state, sectionTitle }: { state: MyVaultState; 
         <p className="m-0 text-[15px] text-ink-soft">Your vault could not be loaded. Please refresh the page.</p>
       ) : (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4 p-0">
-          {state.items?.map((item) => (
+          {bonusItems(state).map((item) => (
             <li key={item.id} className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-6">
               <p className="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-rust">
                 Bonus {vaultKindLabel[item.kind].toLowerCase()}

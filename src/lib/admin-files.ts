@@ -13,9 +13,30 @@ export type VaultItem = {
   visible: boolean;
   sortOrder: number;
   createdAt: string;
+  /** Free for everyone with an account; productSlugs is then empty. */
+  isFree: boolean;
+  /** The button at the end of a free file. */
+  endButton: VaultButton | null;
+  coverKey: string | null;
+  pageCount: number | null;
+  durationSeconds: number | null;
   /** How buyers see it; null = an old file type they can no longer open. */
   kind: "pdf" | "image" | "video" | null;
 };
+
+export type VaultButton = "GUIDEBOOK" | "COMMUNITY";
+
+/** What the add and edit form saves. `coverUpload`: the upload key of a new cover picture. */
+type VaultDetails = {
+  title: string;
+  description?: string;
+  productSlugs?: string[];
+  isFree: boolean;
+  endButton?: VaultButton | null;
+  coverUpload?: string;
+};
+
+export const COVER_ACCEPT = "image/jpeg,image/png,image/webp";
 
 /** File types the vault accepts (shown on the website, never downloaded). */
 export const VAULT_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,video/mp4,video/webm";
@@ -39,7 +60,7 @@ export const filesApi = {
   vault: () =>
     call<{ items: VaultItem[]; products: { slug: string; name: string }[]; directUploads: boolean }>("/admin/vault"),
   /** `notify`: also email the people who can see the new file. */
-  addVault: (body: { key: string; title: string; description?: string; productSlugs: string[]; notify?: boolean }) =>
+  addVault: (body: VaultDetails & { key: string; productSlugs: string[]; durationSeconds?: number; notify?: boolean }) =>
     call<VaultItem & { emailed: number }>("/admin/vault", json("POST", body)),
   /** How many people can see a vault file right now. */
   vaultRecipients: (id: string) => call<{ count: number }>(`/admin/vault/${encodeURIComponent(id)}/recipients`),
@@ -50,7 +71,7 @@ export const filesApi = {
   courseRecipients: () => call<{ count: number }>("/admin/course-pdf/recipients"),
   /** Emails them "your PDF course is updated" (in the background). */
   notifyCourse: () => call<{ emailed: number }>("/admin/course-pdf/notify", json("POST")),
-  updateVault: (id: string, body: Partial<Pick<VaultItem, "title" | "description" | "productSlugs" | "visible" | "sortOrder">>) =>
+  updateVault: (id: string, body: Partial<VaultDetails & Pick<VaultItem, "visible" | "sortOrder">>) =>
     call<VaultItem>(`/admin/vault/${encodeURIComponent(id)}`, json("PATCH", body)),
   deleteVault: (id: string) => call<{ id: string }>(`/admin/vault/${encodeURIComponent(id)}`, json("DELETE")),
   backups: () => call<BackupStatus>("/admin/backups"),
@@ -88,6 +109,25 @@ export async function uploadFile(
     xhr.send(file);
   });
   return key;
+}
+
+/** A video file's length in whole seconds, or undefined when the browser can't tell. */
+export function videoSeconds(file: File): Promise<number | undefined> {
+  if (!file.type.startsWith("video/")) return Promise.resolve(undefined);
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const finish = (seconds?: number) => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(seconds && Number.isFinite(seconds) ? Math.max(1, Math.round(seconds)) : undefined);
+    };
+    const timer = setTimeout(finish, 8000);
+    video.preload = "metadata";
+    video.onloadedmetadata = () => finish(video.duration);
+    video.onerror = () => finish();
+    video.src = url;
+  });
 }
 
 /** "12.4 MB" */

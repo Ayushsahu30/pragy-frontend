@@ -5,11 +5,14 @@ import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/Admin
 import { formatIstDateTime } from "@/lib/admin";
 import {
   type BackupStatus,
+  COVER_ACCEPT,
   filesApi,
   formatBytes,
   uploadFile,
   VAULT_ACCEPT,
+  type VaultButton,
   type VaultItem,
+  videoSeconds,
 } from "@/lib/admin-files";
 
 /**
@@ -38,12 +41,25 @@ function groupNames(slugs: string[]): string {
     .join(", ");
 }
 
-/** Admin: the members' vault and the database backups (the Guidebook has its own page). */
+const endButtons: { value: VaultButton | null; label: string }[] = [
+  { value: "GUIDEBOOK", label: "Get the Guidebook" },
+  { value: "COMMUNITY", label: "Join the Community" },
+  { value: null, label: "No button" },
+];
+
+const choice =
+  "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[14px] border border-field bg-white px-3.5 py-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-peach";
+
+/** Asked before a file is opened to every account. */
+const confirmFree = (title: string) =>
+  window.confirm(`Make “${title}” free? Everyone with an account will be able to open it, not only buyers.`);
+
+/** Admin: free files, the members' vault and the database backups (the Guidebook has its own page). */
 export default function AdminFiles() {
   return (
     <AdminShell
       title="Files & backups"
-      intro="Members' vault files and the nightly database backups. The Guidebook (reading course) has its own page: Guidebook."
+      intro="Free files, members' vault files and the nightly database backups. The Guidebook (reading course) has its own page: Guidebook."
     >
       <div className="flex flex-col gap-10">
         <Vault />
@@ -73,7 +89,7 @@ export function Progress({ share }: { share: number }) {
   );
 }
 
-/** Members' vault: files shown only to people with active access to chosen products. */
+/** Free files (every account) and the members' vault (people with active access to chosen products). */
 function Vault() {
   const [data, setData] = useState<Awaited<ReturnType<typeof filesApi.vault>> | null>(null);
   const [reload, setReload] = useState(0);
@@ -84,6 +100,11 @@ function Vault() {
   const [description, setDescription] = useState("");
   const [products, setProducts] = useState<string[]>([]);
   const [notify, setNotify] = useState(true);
+  const [isFree, setIsFree] = useState(false);
+  const [endButton, setEndButton] = useState<VaultButton | null>("GUIDEBOOK");
+  const [cover, setCover] = useState<File | null>(null);
+  /** The file being edited; null = the form adds a new one. */
+  const [editing, setEditing] = useState<VaultItem | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const handleError = useCallback((e: unknown) => setError(adminErrorMessage(e)), []);
@@ -95,31 +116,66 @@ function Vault() {
   /** The product slugs a buyer group covers (from the products the backend knows). */
   const groupSlugs = (match: (slug: string) => boolean) => (data?.products ?? []).map((p) => p.slug).filter(match);
 
-  async function add(e: FormEvent) {
+  /** Empties the form (after saving or "Cancel"). */
+  function clearForm() {
+    setEditing(null);
+    setFile(null);
+    setCover(null);
+    setTitle("");
+    setDescription("");
+    setProducts([]);
+    setIsFree(false);
+    setEndButton("GUIDEBOOK");
+    for (const id of ["vault-file", "vault-cover"]) {
+      const input = document.getElementById(id) as HTMLInputElement | null;
+      if (input) input.value = "";
+    }
+  }
+
+  function edit(item: VaultItem) {
+    clearForm();
+    setError("");
+    setNotice("");
+    setEditing(item);
+    setTitle(item.title);
+    setDescription(item.description ?? "");
+    setProducts(item.productSlugs);
+    setIsFree(item.isFree);
+    setEndButton(item.isFree ? item.endButton : "GUIDEBOOK");
+    document.getElementById("vault-form")?.scrollIntoView({ block: "start" });
+  }
+
+  async function save(e: FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    const name = title.trim();
+    if (!editing && !file) return;
+    if (isFree && !editing?.isFree && !confirmFree(name)) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const key = await uploadFile("vault", file, setProgress);
+      const key = file && !editing ? await uploadFile("vault", file, setProgress) : null;
       setProgress(null);
-      const added = await filesApi.addVault({
-        key,
-        title: title.trim(),
-        description: description.trim() || undefined,
-        productSlugs: products,
-        notify,
-      });
-      setNotice(
-        `“${title.trim()}” is in the vault.${notify ? (added.emailed > 0 ? ` Emailing ${people(added.emailed)} now.` : " Nobody can see it right now, so no emails were sent.") : ""}`,
-      );
-      setFile(null);
-      setTitle("");
-      setDescription("");
-      setProducts([]);
-      const input = document.getElementById("vault-file") as HTMLInputElement | null;
-      if (input) input.value = "";
+      const coverUpload = isFree && cover ? await uploadFile("vault", cover, () => undefined) : undefined;
+      const details = { title: name, description: description.trim(), isFree, endButton: isFree ? endButton : null, coverUpload };
+      if (editing) {
+        await filesApi.updateVault(editing.id, { ...details, productSlugs: isFree ? undefined : products });
+        setNotice(`“${name}” is saved.`);
+      } else if (key && file) {
+        const added = await filesApi.addVault({
+          ...details,
+          key,
+          productSlugs: isFree ? [] : products,
+          durationSeconds: await videoSeconds(file),
+          notify: !isFree && notify,
+        });
+        setNotice(
+          isFree
+            ? `“${name}” is live. Everyone with an account can now open it from their dashboard.`
+            : `“${name}” is in the vault.${notify ? (added.emailed > 0 ? ` Emailing ${people(added.emailed)} now.` : " Nobody can see it right now, so no emails were sent.") : ""}`,
+        );
+      }
+      clearForm();
       setReload((n) => n + 1);
     } catch (err) {
       setError(err instanceof Error && !("code" in err) ? err.message : adminErrorMessage(err));
@@ -162,6 +218,7 @@ function Vault() {
     try {
       await filesApi.deleteVault(item.id);
       setNotice(`“${item.title}” was deleted.`);
+      if (editing?.id === item.id) clearForm();
       setReload((n) => n + 1);
     } catch (e) {
       handleError(e);
@@ -169,10 +226,10 @@ function Vault() {
   }
 
   return (
-    <Section title="Members' vault">
+    <Section title="Free files and members' vault">
       <p className="m-0 text-sm text-ink-soft">
-        Bonus files for buyers. A file shows only to people whose access to one of its products is active right now.
-        Buyers open them on the website only: PDFs and pictures carry their email, videos play with their email
+        Free files show to everyone with an account, in &ldquo;Free for you&rdquo; on their dashboard. Vault files are
+        bonuses for buyers: a file shows only to people whose access to one of its products is active right now. People open them on the website only: PDFs and pictures carry their email, videos play with their email
         over them. Nothing can be downloaded.
       </p>
 
@@ -181,7 +238,7 @@ function Vault() {
           <thead>
             <tr className="border-b border-line text-[13px] text-ink-soft">
               <th scope="col" className={adminUi.th}>File</th>
-              <th scope="col" className={adminUi.th}>Shown to buyers of</th>
+              <th scope="col" className={adminUi.th}>Who can see it</th>
               <th scope="col" className={adminUi.th}>Size</th>
               <th scope="col" className={adminUi.th}>Status</th>
               <th scope="col" className={adminUi.th}><span className="sr-only">Actions</span></th>
@@ -202,14 +259,28 @@ function Vault() {
                   )}
                   {item.description && <span className="block text-ink-soft">{item.description}</span>}
                 </td>
-                <td className={adminUi.td}>{groupNames(item.productSlugs)}</td>
+                <td className={adminUi.td}>
+                  {item.isFree ? (
+                    <>
+                      <span className={`${adminUi.badge} bg-ink text-white`}>Free for everyone</span>
+                      <span className="mt-1 block text-[13px] text-ink-soft">
+                        Button: {endButtons.find((b) => b.value === item.endButton)?.label.replace("No button", "none")}
+                      </span>
+                    </>
+                  ) : (
+                    <>Buyers of: {groupNames(item.productSlugs)}</>
+                  )}
+                </td>
                 <td className={`${adminUi.td} whitespace-nowrap`}>{formatBytes(item.sizeBytes)}</td>
                 <td className={adminUi.td}>
                   <span className={`${adminUi.badge} ${item.visible ? "bg-peach" : "bg-sand"}`}>{item.visible ? "Shown" : "Hidden"}</span>
                 </td>
                 <td className={`${adminUi.td} text-right`}>
                   <div className="flex flex-wrap justify-end gap-2">
-                    {item.visible && item.kind && (
+                    <button type="button" onClick={() => edit(item)} disabled={busy} className={`${adminUi.smallButton()} bg-white`}>
+                      Edit
+                    </button>
+                    {item.visible && item.kind && !item.isFree && (
                       <button type="button" onClick={() => emailBuyers(item)} className={`${adminUi.smallButton()} bg-white`}>
                         Email buyers…
                       </button>
@@ -226,7 +297,7 @@ function Vault() {
             ))}
             {data && data.items.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-ink-soft">No vault files yet.</td>
+                <td colSpan={5} className="px-4 py-8 text-center text-ink-soft">No files yet.</td>
               </tr>
             )}
             {!data && (
@@ -238,17 +309,17 @@ function Vault() {
         </table>
       </div>
 
-      <form onSubmit={add} className={`${adminUi.card} flex flex-col gap-4`}>
-        <h3 className="m-0 font-serif text-[26px] font-medium">Add a file</h3>
+      <form id="vault-form" onSubmit={save} className={`${adminUi.card} flex scroll-mt-6 flex-col gap-5`}>
+        <h3 className="m-0 break-words font-serif text-[26px] font-medium">{editing ? `Edit “${editing.title}”` : "Add a file"}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
+          <div className={`flex-col gap-1.5 ${editing ? "hidden" : "flex"}`}>
             <label htmlFor="vault-file" className={adminUi.label}>
               File <span className="font-normal text-ink-soft">(PDF, JPG, PNG, WebP, MP4 or WebM · up to 5 GB)</span>
             </label>
             <input id="vault-file" type="file" accept={VAULT_ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={`${adminUi.input} h-auto py-2.5`} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="vault-title" className={adminUi.label}>Title <span className="font-normal text-ink-soft">(buyers see it)</span></label>
+            <label htmlFor="vault-title" className={adminUi.label}>Title <span className="font-normal text-ink-soft">(people see it)</span></label>
             <input id="vault-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={adminUi.input} />
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -256,7 +327,69 @@ function Vault() {
             <input id="vault-desc" value={description} maxLength={400} onChange={(e) => setDescription(e.target.value)} className={adminUi.input} />
           </div>
         </div>
-        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className={`${adminUi.label} mb-1.5 p-0`}>Who can see this file?</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              { free: true, label: "Free for everyone with an account", note: "Shown in “Free for you” on every dashboard." },
+              { free: false, label: "Only for buyers", note: "Shown in the members’ vault." },
+            ].map((o) => (
+              <label key={o.label} className={choice}>
+                <input
+                  type="radio"
+                  name="vault-who"
+                  checked={isFree === o.free}
+                  onChange={() => setIsFree(o.free)}
+                  className="mt-0.5 accent-ink"
+                />
+                <span>
+                  <strong className="block font-semibold">{o.label}</strong>
+                  <span className="text-ink-soft">{o.note}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {isFree && (
+          <>
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+              <legend className={`${adminUi.label} mb-1.5 p-0`}>
+                Button at the end{" "}
+                <span className="font-normal text-ink-soft">(someone who already has it sees the other one)</span>
+              </legend>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {endButtons.map((b) => (
+                  <label key={b.label} className={choice}>
+                    <input
+                      type="radio"
+                      name="vault-button"
+                      checked={endButton === b.value}
+                      onChange={() => setEndButton(b.value)}
+                      className="mt-0.5 accent-ink"
+                    />
+                    {b.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="vault-cover" className={adminUi.label}>
+                {editing?.coverKey ? "New cover picture" : "Cover picture"}{" "}
+                <span className="font-normal text-ink-soft">
+                  (optional · JPG, PNG or WebP, wide like a YouTube cover · a PDF uses its first page without one)
+                </span>
+              </label>
+              <input
+                id="vault-cover"
+                type="file"
+                accept={COVER_ACCEPT}
+                onChange={(e) => setCover(e.target.files?.[0] ?? null)}
+                className={`${adminUi.input} h-auto py-2.5`}
+              />
+            </div>
+          </>
+        )}
+        <fieldset className={`m-0 min-w-0 flex-col gap-2 border-0 p-0 ${isFree ? "hidden" : "flex"}`}>
           <legend className={`${adminUi.label} mb-1.5 p-0`}>Show to buyers of</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data &&
@@ -286,7 +419,7 @@ function Vault() {
               })}
           </div>
         </fieldset>
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+        <label className={`cursor-pointer items-start gap-2.5 text-sm ${isFree || editing ? "hidden" : "flex"}`}>
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="mt-0.5 accent-ink" />
           <span>
             <strong className="font-semibold">Email the people who can see this file</strong>
@@ -299,14 +432,25 @@ function Vault() {
         {progress !== null && <Progress share={progress} />}
         {error && <p role="alert" className={adminUi.error}>{error}</p>}
         {notice && <p role="status" className={adminUi.success}>{notice}</p>}
-        <div>
+        <div className="flex flex-wrap gap-2">
           <button
             type="submit"
-            disabled={busy || !file || title.trim().length < 2 || products.length === 0 || !data?.directUploads}
+            disabled={
+              busy ||
+              title.trim().length < 2 ||
+              (!isFree && products.length === 0) ||
+              (!editing && (!file || !data?.directUploads)) ||
+              (Boolean(cover) && !data?.directUploads)
+            }
             className={adminUi.smallButton("dark")}
           >
-            {busy ? "Uploading…" : "Upload to the vault"}
+            {busy ? (editing ? "Saving…" : "Uploading…") : editing ? "Save changes" : isFree ? "Upload and make it free" : "Upload to the vault"}
           </button>
+          {editing && (
+            <button type="button" onClick={clearForm} disabled={busy} className={`${adminUi.smallButton()} bg-white`}>
+              Cancel
+            </button>
+          )}
         </div>
       </form>
     </Section>
