@@ -23,8 +23,8 @@ const statusStyle: Record<LeadStatus, string> = {
   NOT_INTERESTED: "border border-line",
 };
 
-/** The budget answer in short (the form asked about ₹10,000 a month until 28 Dec 2026, now ₹5,000). Empty = they stopped after step 1 (or used the old form). */
-const budgetText = (ok: boolean | null) => (ok === null ? "" : ok ? "Yes, fits" : "Not right now");
+/** The budget answer in short. Empty = they stopped after step 1 (or used the old form). */
+const budgetText = (ok: boolean | null) => (ok === null ? "" : ok ? "₹10,000+ a month" : "Less than ₹10,000");
 
 /** The step 2 answers a person gave, as [question, answer]. */
 function answers(l: AdminPtLead): [string, string][] {

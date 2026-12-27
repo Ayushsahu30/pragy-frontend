@@ -18,8 +18,6 @@ export type PtPlanPrice = {
   pricePaise: number;
   /** Shown crossed out while the offer runs. */
   normalPricePaise: number | null;
-  /** All Diamond places are taken. */
-  full: boolean;
 };
 
 /** offerEndsAt: set only while the offer runs. */
@@ -63,7 +61,7 @@ export type PtDetails = {
   training?: string;
   healthNote?: string;
   startWhen?: string;
-  /** Can spend ₹5,000 or more a month (₹10,000 before the new plans of 28 Dec 2026). */
+  /** Can spend ₹10,000 or more a month. */
   budgetOk: boolean;
 };
 

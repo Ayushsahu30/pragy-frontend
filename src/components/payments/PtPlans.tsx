@@ -298,16 +298,7 @@ function PlanCard({
       </div>
 
       <div className="flex flex-col gap-2">
-        {price?.full && !locked ? (
-          <a
-            href={whatsApp(`Hi, I'd like the next free place in the ${plan.name} plan for ${length}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={button}
-          >
-            Ask for the next place
-          </a>
-        ) : byTransfer && !locked ? (
+        {byTransfer && !locked ? (
           <a
             href={whatsApp(`Hi, I'd like the ${plan.name} plan for ${length} (${formatINR(rupees)}). How do I pay by bank transfer?`)}
             target="_blank"
@@ -324,13 +315,9 @@ function PlanCard({
           </button>
         )}
         <p className={`m-0 text-center text-[13px] leading-[1.45] xl:min-h-[38px] ${soft}`}>
-          {price?.full
-            ? "All 5 places are taken right now."
-            : byTransfer
-              ? "Pay by bank transfer. We help you on WhatsApp."
-              : "Pay by UPI, card or netbanking"}
+          {byTransfer ? "Pay by bank transfer. We help you on WhatsApp." : "Pay by UPI, card or netbanking"}
         </p>
-        {signedIn && !locked && price && !price.full && !byTransfer && (
+        {signedIn && !locked && price && !byTransfer && (
           <div className={hero ? "rounded-2xl bg-white px-4 py-1 text-ink" : ""}>
             <PromoCodeField product={productSlug} applied={promo} onChange={setPromo} />
           </div>

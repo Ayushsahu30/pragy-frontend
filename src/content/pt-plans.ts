@@ -89,8 +89,7 @@ export const ptPlans: PtPlan[] = [
   {
     id: "diamond",
     name: "Diamond",
-    // The backend stops selling Diamond at 5 clients (DIAMOND_CLIENTS in pt-plans.ts there).
-    tagline: "The most time with Pragy. Only 5 clients at a time.",
+    tagline: "The most time with Pragy, and his closest guidance.",
     calls: { video: "2 a week", voice: "2 a week", doubts: "1 a week", total: 20 },
     featuresTitle: "All 14 Hero features, plus 3 more",
     features: [
