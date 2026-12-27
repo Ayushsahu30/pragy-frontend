@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import LegalPage from "@/components/LegalPage";
-import { prices, ptPlans } from "@/content/prices";
+import { prices } from "@/content/prices";
+import { ptPlans } from "@/content/pt-plans";
 import { site } from "@/content/site";
 import { formatINR, formatPrice } from "@/lib/format";
 

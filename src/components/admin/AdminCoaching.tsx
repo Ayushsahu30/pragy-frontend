@@ -44,7 +44,7 @@ function whenText(p: CoachingClient, now: number) {
 /** What the team still has to do in Skool, if anything. */
 function toDo(p: CoachingClient): "give" | "remove" | null {
   if (p.ended) return p.skoolAccess === "GIVEN" ? "remove" : null;
-  return p.skoolAccess === "GIVEN" ? null : "give";
+  return p.skoolAccess === "GIVEN" || !p.skoolIncluded ? null : "give";
 }
 
 /** People to act on first, then running coaching (first to end first), then the finished ones (latest first). */
@@ -63,7 +63,7 @@ export default function AdminCoaching() {
   return (
     <AdminShell
       title="Coaching & Skool"
-      intro="Everyone who bought personal coaching, when it ends, and whether they have access to the Skool community. Changing the status here does not change anything in Skool: invite or remove the person there first."
+      intro="Everyone who bought personal coaching, when it ends, and whether they have access to the Skool community (part of Hero, Diamond and the older plans). Changing the status here does not change anything in Skool: invite or remove the person there first."
     >
       <CoachingContent />
     </AdminShell>
@@ -206,6 +206,9 @@ function CoachingContent() {
                           </option>
                         ))}
                       </select>
+                      {!p.ended && !p.skoolIncluded && (
+                        <span className="mt-1 block text-[13px] text-ink-soft">Not part of this plan</span>
+                      )}
                       {toDo(p) && (
                         <span className="mt-1 block text-[13px] font-semibold text-rust-dark">
                           {toDo(p) === "give" ? "To do: invite them in Skool" : "To do: remove them in Skool"}

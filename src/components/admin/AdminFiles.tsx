@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
+import { ptPlans } from "@/content/pt-plans";
 import { formatIstDateTime } from "@/lib/admin";
 import {
   type BackupStatus,
@@ -17,7 +18,7 @@ import {
 
 /**
  * Who can see a vault file. Each choice covers one or more products; the
- * three coaching plans each cover their 1, 3 and 6 month options.
+ * coaching plans each cover their 3 and 6 month options.
  * (The discovery call is not offered: it is a call, not a course.)
  */
 const buyerGroups: { label: string; match: (slug: string) => boolean }[] = [
@@ -25,9 +26,11 @@ const buyerGroups: { label: string; match: (slug: string) => boolean }[] = [
   { label: "Live webinar", match: (s) => s === "webinar" },
   { label: "Video course and community", match: (s) => s === "video-course" },
   { label: "Private consultation with Pragy", match: (s) => s === "consultation" },
-  { label: "Personal coaching: Premium", match: (s) => s.startsWith("pt-premium-") },
-  { label: "Personal coaching: Elite", match: (s) => s.startsWith("pt-elite-") },
-  { label: "Personal coaching: Diamond", match: (s) => s.startsWith("pt-diamond-") },
+  ...ptPlans.map((p) => ({
+    label: `Personal coaching: ${p.name}`,
+    match: (s: string) => s.startsWith(`pt-2027-${p.id}-`),
+  })),
+  { label: "Old coaching plans (before 2027)", match: (s) => /^pt-(premium|elite|diamond)-/.test(s) },
 ];
 
 /** "1 person", "34 people". */

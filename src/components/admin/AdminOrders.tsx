@@ -7,6 +7,7 @@ import {
   type AdminOrderPage,
   formatIstDateTime,
   manageApi,
+  oldPlanOptions,
   productOptions,
   sourceText,
 } from "@/lib/admin";
@@ -114,7 +115,7 @@ function OrdersContent() {
             <option value="webinar">Webinar seats</option>
             <option value="pdf-course">Guidebook</option>
             <option value="pt">All coaching plans</option>
-            {productOptions
+            {[...productOptions, ...oldPlanOptions]
               .filter((p) => p.slug.startsWith("pt-"))
               .map((p) => (
                 <option key={p.slug} value={p.slug}>

@@ -290,7 +290,7 @@ function GoalsStep({ token, onSent }: { token: string | null; onSent: (budgetOk:
       <div className="border-t border-sand pt-6">
         <Choices
           name="budget"
-          legend="Can you comfortably spend ₹10,000 or more a month on your appearance goals?"
+          legend="Can you comfortably spend ₹5,000 or more a month on your appearance goals?"
           hint="Please answer this one. It helps us suggest the right option for you."
           options={[BUDGET_YES, BUDGET_NO]}
           type="radio"

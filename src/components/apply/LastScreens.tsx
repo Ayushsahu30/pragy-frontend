@@ -84,7 +84,7 @@ export function StartWithCourse({ application, saved }: { application: PtApplica
         Start with our <em>video course.</em>
       </ResultTitle>
       <p className="m-0 text-[17px] text-ink-soft lg:text-[19px]">
-        Our personal coaching starts from ₹10,000 a month. If that’s too much right now, that’s okay. Our video course
+        Our personal coaching starts from about ₹5,000 a month. If that’s too much right now, that’s okay. Our video course
         shows you what to do, step by step, and you can start today.
       </p>
 

@@ -1,6 +1,6 @@
 import { readAttribution } from "@/lib/attribution";
 import { call } from "@/lib/auth";
-import type { PlanDuration } from "@/content/prices";
+import type { PlanDuration, PtPlanId } from "@/content/pt-plans";
 
 /**
  * Address of the hidden personal coaching plans page. It is printed in the
@@ -9,8 +9,21 @@ import type { PlanDuration } from "@/content/prices";
  */
 export const PT_PLANS_PATH = "/coaching-plans/xbddw8c64heb";
 
-/** The product the backend sells for a plan and duration, e.g. "pt-elite-3m". */
-export const ptProductSlug = (planId: string, duration: PlanDuration) => `pt-${planId}-${duration}`;
+/** The product the backend sells for a plan and duration, e.g. "pt-2027-hero-3m". */
+export const ptProductSlug = (planId: PtPlanId, duration: PlanDuration) => `pt-2027-${planId}-${duration}`;
+
+/** What a plan costs right now, from the backend. */
+export type PtPlanPrice = {
+  slug: string;
+  pricePaise: number;
+  /** Shown crossed out while the offer runs. */
+  normalPricePaise: number | null;
+  /** All Diamond places are taken. */
+  full: boolean;
+};
+
+/** offerEndsAt: set only while the offer runs. */
+export type PtOffer = { plans: PtPlanPrice[]; offerEndsAt: string | null };
 
 export const isPtProduct = (slug: string) => slug.startsWith("pt-");
 
@@ -50,11 +63,14 @@ export type PtDetails = {
   training?: string;
   healthNote?: string;
   startWhen?: string;
-  /** Can spend ₹10,000 or more a month. */
+  /** Can spend ₹5,000 or more a month (₹10,000 before the new plans of 28 Dec 2026). */
   budgetOk: boolean;
 };
 
 export const ptApi = {
+  /** The coaching plans' prices, as they are charged now. */
+  plans: () => call<PtOffer>("/pt/plans"),
+
   /** Saves step 1. No login needed. The token is for adding step 2 to it. */
   apply: (application: PtApplication) =>
     call<{ id: string; token: string }>("/pt/leads", {

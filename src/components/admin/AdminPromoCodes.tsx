@@ -3,7 +3,9 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import AdminShell, { adminErrorMessage, adminUi } from "@/components/admin/AdminShell";
 import { formatIstDateTime, istInputToIso, manageApi, productLabel, type PromoCode } from "@/lib/admin";
+import { planDurations, ptPlans } from "@/content/pt-plans";
 import { formatPaise } from "@/lib/payments";
+import { ptProductSlug } from "@/lib/pt";
 
 /** Product groups a code can be limited to. */
 const productGroups: { id: string; label: string; slugs: string[] }[] = [
@@ -11,8 +13,8 @@ const productGroups: { id: string; label: string; slugs: string[] }[] = [
   { id: "pdf", label: "Guidebook", slugs: ["pdf-course"] },
   {
     id: "pt",
-    label: "Coaching plans (all 9)",
-    slugs: ["premium", "elite", "diamond"].flatMap((p) => ["1m", "3m", "6m"].map((d) => `pt-${p}-${d}`)),
+    label: "Coaching plans (all 4)",
+    slugs: ptPlans.flatMap((p) => planDurations.map((d) => ptProductSlug(p.id, d.id))),
   },
 ];
 

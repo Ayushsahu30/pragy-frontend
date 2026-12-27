@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PtPlans from "@/components/payments/PtPlans";
 
 /**
@@ -8,10 +9,15 @@ import PtPlans from "@/components/payments/PtPlans";
  */
 export const metadata: Metadata = {
   title: "Personal coaching plans",
-  description: "Premium, Elite and Diamond personal coaching plans with Pragy.",
+  description: "Standard, Premium, Hero and Diamond personal coaching plans with Pragy.",
   robots: { index: false, follow: false, nocache: true },
 };
 
 export default function CoachingPlansPage() {
-  return <PtPlans />;
+  // Suspense: the page reads ?months= from the address in the browser.
+  return (
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <PtPlans />
+    </Suspense>
+  );
 }

@@ -1,4 +1,6 @@
+import { planDurations, ptPlans } from "@/content/pt-plans";
 import { call } from "@/lib/auth";
+import { ptProductSlug } from "@/lib/pt";
 
 /** Admin API. The backend checks the admin role on every call. */
 
@@ -198,6 +200,8 @@ export type CoachingClient = {
   email: string;
   phone: string | null;
   product: string;
+  /** Hero, Diamond and the older plans include the Skool community. */
+  skoolIncluded: boolean;
   endsAt: string | null;
   ended: boolean;
 };
@@ -441,15 +445,21 @@ export const productOptions: { slug: string; label: string }[] = [
   { slug: "webinar", label: "Webinar seat" },
   { slug: "pdf-course", label: "Guidebook" },
   { slug: "video-course", label: "Video course & community (Community Member badge)" },
-  ...(["premium", "elite", "diamond"] as const).flatMap((plan) =>
-    (["1m", "3m", "6m"] as const).map((d) => ({
-      slug: `pt-${plan}-${d}`,
-      label: `Coaching: ${plan[0].toUpperCase()}${plan.slice(1)}, ${d === "1m" ? "1 month" : d === "3m" ? "3 months" : "6 months"}`,
-    })),
+  ...ptPlans.flatMap((plan) =>
+    planDurations.map((d) => ({ slug: ptProductSlug(plan.id, d.id), label: `Coaching: ${plan.name}, ${d.label}` })),
   ),
 ];
 
-export const productLabel = (slug: string) => productOptions.find((p) => p.slug === slug)?.label ?? slug;
+/** The coaching plans sold until 28 Dec 2026: only for finding old orders. */
+export const oldPlanOptions: { slug: string; label: string }[] = ["Premium", "Elite", "Diamond"].flatMap((plan) =>
+  ["1 month", "3 months", "6 months"].map((d) => ({
+    slug: `pt-${plan.toLowerCase()}-${d[0]}m`,
+    label: `Old coaching: ${plan}, ${d}`,
+  })),
+);
+
+export const productLabel = (slug: string) =>
+  [...productOptions, ...oldPlanOptions].find((p) => p.slug === slug)?.label ?? slug;
 
 /** "2026-12-14T19:00" typed in Indian time -> "2026-12-14T19:00:00+05:30". */
 export const istInputToIso = (local: string) => `${local}:00+05:30`;

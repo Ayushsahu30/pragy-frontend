@@ -129,7 +129,7 @@ export const paymentsApi = {
       body: JSON.stringify({ product, slotStart, promoCode , attribution: readAttribution() }),
     }),
 
-  /** A personal coaching plan, e.g. "pt-elite-3m". */
+  /** A personal coaching plan, e.g. "pt-2027-hero-3m". */
   startPlanOrder: (product: string, promoCode?: string) =>
     call<CheckoutDetails>("/payments/orders", { method: "POST", body: JSON.stringify({ product, promoCode , attribution: readAttribution() }) }),
 

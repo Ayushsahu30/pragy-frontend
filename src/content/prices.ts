@@ -36,29 +36,3 @@ export const prices = {
   teamCall: { amount: 999 },
   consultation: { amount: 4499 },
 } satisfies Record<string, Price>;
-
-/** Value of the Skool community bonus that comes with every PT plan. */
-export const skoolBonusValuePerMonth = 2600;
-
-export type PlanDuration = "1m" | "3m" | "6m";
-
-export const planDurations: { id: PlanDuration; label: string; months: number }[] = [
-  { id: "1m", label: "1 month", months: 1 },
-  { id: "3m", label: "3 months", months: 3 },
-  { id: "6m", label: "6 months", months: 6 },
-];
-
-/**
- * Personal training plans. These prices are NOT shown on the public pages;
- * they appear only on the hidden plans page linked from the brochure.
- * (The brochure says "GST included"; on the site the price is simply the full amount.)
- */
-export const ptPlans: {
-  id: "premium" | "elite" | "diamond";
-  name: string;
-  prices: Record<PlanDuration, number>;
-}[] = [
-  { id: "premium", name: "Premium", prices: { "1m": 14999, "3m": 34999, "6m": 59999 } },
-  { id: "elite", name: "Elite", prices: { "1m": 19999, "3m": 45999, "6m": 79999 } },
-  { id: "diamond", name: "Diamond", prices: { "1m": 29999, "3m": 69999, "6m": 129999 } },
-];
